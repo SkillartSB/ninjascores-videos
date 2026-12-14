@@ -55,6 +55,8 @@ jobs:
           cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} it
       - uses: actions/upload-artifact@v4
         with: { name: travail, path: videos/travail, retention-days: 2 }
+      - uses: actions/upload-artifact@v4
+        with: { name: 'video-${{ matrix.pays }}', path: 'videos/travail/*/NINJASCORES*.mp4', retention-days: 1 }
       - name: Prévenir en cas d'échec
         if: failure()
         run: |
@@ -95,6 +97,8 @@ jobs:
         env: { ELEVENLABS_API_KEY: '${{ secrets.ELEVENLABS_API_KEY }}' }
         run: |
           cd videos && sh fabriquer.sh ${{ needs.scripts.outputs.jour }} ${{ matrix.pays }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'video-${{ matrix.pays }}', path: 'videos/travail/*/NINJASCORES*.mp4', retention-days: 1 }
       - name: Prévenir en cas d'échec
         if: failure()
         run: |
