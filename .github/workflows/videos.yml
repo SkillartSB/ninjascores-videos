@@ -1,0 +1,94 @@
+name: Vidéos du jour
+# Chaque matin : choix des matchs, fiches, scripts FR + IT (Claude), puis les deux vidéos en parallèle, livrées sur Telegram.
+on:
+  schedule:
+    - cron: '0 5 * * *'          # 6 h à Paris l'hiver, 7 h l'été
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Jour des matchs (AAAA-MM-JJ), vide = aujourd’hui'
+        required: false
+      pays:
+        description: 'fr, it ou fr,it'
+        required: false
+        default: 'fr,it'
+concurrency: { group: videos, cancel-in-progress: false }
+env:
+  CHROME: /usr/bin/google-chrome
+  TMPD: /tmp
+  PRO_INJECT: ${{ secrets.PRO_INJECT }}
+  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      jour: ${{ steps.j.outputs.jour }}
+      pays: ${{ steps.j.outputs.pays }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q anthropic
+      - id: j
+        run: |
+          J="${{ github.event.inputs.date }}"; [ -z "$J" ] && J=$(TZ=Europe/Paris date +%F)
+          P="${{ github.event.inputs.pays }}"; [ -z "$P" ] && P="fr,it"
+          echo "jour=$J" >> $GITHUB_OUTPUT; echo "pays=$(echo $P | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> $GITHUB_OUTPUT
+      - name: Choix des matchs
+        run: cd videos && python3 choisir.py ${{ steps.j.outputs.jour }} travail/${{ steps.j.outputs.jour }}
+      - name: Fiches NinjaScores
+        run: cd videos && python3 preparer.py travail/${{ steps.j.outputs.jour }}
+      - name: Script France
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} fr
+      - name: Script Italie
+        if: contains(steps.j.outputs.pays, 'it')
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} it
+      - uses: actions/upload-artifact@v4
+        with: { name: travail, path: videos/travail, retention-days: 2 }
+      - name: Prévenir en cas d'échec
+        if: failure()
+        run: cd videos && python3 telegram.py texte "⚠️ Vidéos du ${{ steps.j.outputs.jour }} : échec à l'étape des scripts. Je regarde."
+  video:
+    needs: scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        pays: ${{ fromJSON(needs.scripts.outputs.pays) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: travail, path: videos/travail }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: whisper-medium }
+      - name: Outils
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-noto-color-emoji > /dev/null
+          pip install -q pillow faster-whisper imageio-ffmpeg
+          cd videos/assets/fonts
+          curl -s "https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@700,900&display=swap" -o f.css
+          python3 - <<'PY'
+          import re, urllib.request
+          css = open('f.css').read(); noms = {('Clash Display','600'):'ClashDisplay-Semibold.otf',('Clash Display','700'):'ClashDisplay-Bold.otf',('Satoshi','700'):'Satoshi-Bold.otf',('Satoshi','900'):'Satoshi-Black.otf'}
+          for bloc in css.split('@font-face')[1:]:
+              fam = re.search(r"font-family: '([^']+)'", bloc).group(1); w = re.search(r'font-weight: (\d+)', bloc).group(1)
+              url = 'https:' + re.search(r"url\('([^']+\.woff2)'\)", bloc).group(1)
+              if (fam, w) in noms: open(noms[(fam, w)], 'wb').write(urllib.request.urlopen(url).read()); print(noms[(fam, w)])
+          PY
+      - name: Vidéo ${{ matrix.pays }}
+        env: { ELEVENLABS_API_KEY: '${{ secrets.ELEVENLABS_API_KEY }}' }
+        run: cd videos && sh fabriquer.sh ${{ needs.scripts.outputs.jour }} ${{ matrix.pays }}
+      - name: Prévenir en cas d'échec
+        if: failure()
+        run: cd videos && python3 telegram.py texte "⚠️ Vidéo ${{ matrix.pays }} du ${{ needs.scripts.outputs.jour }} non fabriquée. Je regarde."

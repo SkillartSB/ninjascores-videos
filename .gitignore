@@ -1,0 +1,5 @@
+videos/travail/
+videos/motion-saas/out/
+videos/motion-saas/z*-*.html
+videos/assets/fonts/*.otf
+__pycache__/

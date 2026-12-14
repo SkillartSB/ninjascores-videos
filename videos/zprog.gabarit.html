@@ -1,0 +1,145 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../assets/fonts/ClashDisplay-Semibold.otf);font-weight:600}
+@font-face{font-family:C;src:url(../assets/fonts/ClashDisplay-Bold.otf);font-weight:700}
+@font-face{font-family:S;src:url(../assets/fonts/Satoshi-Bold.otf);font-weight:700}
+@font-face{font-family:S;src:url(../assets/fonts/Satoshi-Black.otf);font-weight:900}
+@font-face{font-family:BarlowApp;src:url(../assets/fonts/BarlowCondensed-800.woff2);font-weight:800}
+@font-face{font-family:BarlowApp;src:url(../assets/fonts/BarlowCondensed-700.woff2);font-weight:700}
+*{margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#FFFFFF}
+canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1080" height="1920"></canvas>
+<div style="position:absolute;left:-9999px;font-family:C;font-weight:700">a<b style="font-weight:600">a</b><i style="font-family:S;font-weight:900">a</i><u style="font-family:S;font-weight:700">a</u><s style="font-family:BarlowApp;font-weight:800;font-style:italic">a</s><s style="font-family:BarlowApp;font-weight:700;font-style:italic">a</s></div>
+<script>/*DATA*/</script><script>
+// zprog.gabarit.html (15/12/2026) — direction 1 « PROGRAMME » choisie par Jules pour la FRANCE : ouverture = liste des matchs avec écussons + carte d'accroche
+// (ronds qui se cochent), puis frise des matchs en haut + vraie fiche de l'appli. Vrai logo de l'en-tête de l'appli (tête de ninja + NINJA/SCORES violet).
+// Caméra qui défile, page floutée, ligne de stat soulevée, pastille entourée + curseur, avis cochés, 60 i/s. Aucune cote.
+const D=window.D,PH=D.ph,B=D.beats,PG=D.pages,TX=D.tx;{let cm=0;B.forEach(b=>{if(b[2]&&b[2].m!=null)cm=b[2].m;b.M=cm})}window.DUREE=D.duree;window.SONS=[];
+const INK='#14121F',V='#6133E0',SOUS='#8A84A3',GRIS='#E4DFF2';
+const cl=x=>Math.max(0,Math.min(1,x)),o3=x=>1-Math.pow(1-cl(x),3),bk=(x,c=1.7)=>{x=cl(x);return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
+// 09/12 (Jules, « regarde Zonestat ») : écran « ON ANALYSE … » pendant les INTRO premières secondes, la voix démarre dessous.
+const INTRO=D.intro?(D.intro.jusqua?PH[D.intro.jusqua[0]][D.intro.jusqua[1]][1]-.06:(D.intro.duree||2.4)):0;
+const T=i=>i<PH.length?(i===0?Math.max(PH[0][0][1]-.06,INTRO):PH[i][0][1]-.06):D.duree;
+const TB=b=>Math.max(INTRO,b[2]&&b[2].mot!=null?PH[b[0]][b[2].mot][1]-.06:T(b[0]));
+const X=document.getElementById('cv').getContext('2d');
+const IM={};const charge=(k,src)=>{if(IM[k])return;const i=new Image();i.src=src;i.style.display='none';document.body.appendChild(i);IM[k]=i};
+for(const k in PG){charge(k,PG[k].src);charge(k+'_f',PG[k].flou);charge(k+'_m',PG[k].masque)}
+charge('icone','../../../store_assets/icon-512.png');if(D.comp)charge('ldc','../assets/'+D.comp+'-logo.png');D.matchs.forEach((m,k)=>{charge('d'+k,m.ecu_d);charge('e'+k,m.ecu_e);charge('l'+k,m.ecu_l)});
+charge('tete','data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="44 4 144 140" fill="none"><ellipse cx="68" cy="22" rx="8" ry="14" fill="#6133E0" transform="rotate(-40 68 22)"/><ellipse cx="56" cy="36" rx="8" ry="13" fill="#6133E0" transform="rotate(15 56 36)"/><circle cx="70" cy="32" r="8" fill="#6133E0"/><circle cx="118" cy="74" r="62" fill="#6133E0"/><path d="M56 76 Q118 64 180 76 Q180 94 118 92 Q56 94 56 76 Z" fill="#fff"/><path d="M72 79 Q85 70 98 77 Q85 84 72 79 Z" fill="#6133E0"/><path d="M110 77 Q123 69 136 76 Q123 83 110 77 Z" fill="#6133E0"/></svg>'));
+const font=(s,w=700,f='C')=>`${w} ${s}px ${f}`;
+function txt(s,x,y,t,c=INK,w=700,f='C',al='center',max=980){X.save();X.font=font(t,w,f);X.wordSpacing=f==='C'?(t*.17)+'px':'0px';const l=X.measureText(s).width;if(l>max){t*=max/l;X.font=font(t,w,f);X.wordSpacing=f==='C'?(t*.17)+'px':'0px'}X.fillStyle=c;X.textAlign=al;X.textBaseline='middle';X.fillText(s,x,y);X.restore();return t}
+function rr(x,y,w,h,r,c){X.beginPath();X.roundRect(x,y,w,h,r);X.fillStyle=c;X.fill()}
+function zoom(cx,cy,k,a,fn){if(a<=0)return;X.save();X.globalAlpha*=cl(a);X.translate(cx,cy);X.scale(k,k);X.translate(-cx,-cy);fn();X.restore()}
+function coche(x,y,r,c,p=1){X.save();X.strokeStyle=c;X.lineWidth=r*.3;X.lineCap='round';X.lineJoin='round';const a=[x-r*.48,y+r*.02],b=[x-r*.12,y+r*.38],d=[x+r*.52,y-r*.36];X.beginPath();X.moveTo(...a);const q=cl(p*2);X.lineTo(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q);if(p>.5){const z=cl((p-.5)*2);X.lineTo(b[0]+(d[0]-b[0])*z,b[1]+(d[1]-b[1])*z)}X.stroke();X.restore()}
+function logo(){X.save();X.font=font(38,700,'S');const LH=118,lw=(IM.ldc&&IM.ldc.naturalWidth)?LH*IM.ldc.naturalWidth/IM.ldc.naturalHeight:0,w=X.measureText('NINJASCORES').width+(lw?lw+62:0),x0=540-(w+58)/2;if(lw){const xs=x0+58+X.measureText('NINJASCORES').width+30;X.fillStyle='#D9D4EA';X.fillRect(xs,62,3,60);X.drawImage(IM.ldc,xs+30,86-LH/2,lw,LH)}X.save();X.beginPath();X.roundRect(x0,72,44,44,11);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,x0,72,44,44);X.restore();txt('NINJASCORES',x0+58,96,38,INK,900,'S','left');X.restore()}
+// ── géométrie : la fiche (390 px CSS de large) dans une fenêtre de 960 px
+const X0=60,WW=960,S=WW/390,YF=900; // YF : hauteur à l'écran où la caméra pose la ligne visée
+const Y0=t=>640;
+function cible(r){return Math.max(0,r.y+r.h/2-(YF-470)/S)}
+function plan(b,p){const ty=b[1],a=b[2]||{};
+ if(ty==='stat'){const r=a.rect,P0={x:31,y:r.y+10,w:50,h:25},P1={x:309,y:r.y+10,w:50,h:25};return{pg:'p'+b.M,cy:cible(r),f:1,fo:r,pills:a.cote===2?[P0,P1]:[a.cote?P1:P0]}}
+ if(ty==='buteur'){const r=a.rect;return{pg:'cls',cy:cible(r),f:1,fo:r,pills:a.pills}}
+ if(ty==='h2h'){const L=PG.tat.h2h;let r;if(a.ligne){const l=L[a.idx];r={x:l.x-6,y:l.y-2,w:l.w+12,h:l.h+4}}else{const z=L[L.length-1];r={x:17,y:L[0].y-54,w:356,h:z.y+z.h-L[0].y+70}}return{pg:'tat',cy:cible(r),f:1,fo:r,h2h:a}}
+ if(ty==='appli')return{pg:'p'+b.M,cy:lerp(0,300,io((p-.2)/2.2)),f:0};
+ if(ty==='affiche')return{pg:'p'+b.M,cy:0,f:0,k:1+.05*o3(p/3)};
+ return{pg:'p'+b.M,cy:62,f:1,fo:{x:0,y:62,w:390,h:250},plat:1}} // avis, question : l'en-tête du match reste net
+// ── la page dans la fenêtre
+function fenetre(y0,fn){X.save();X.shadowColor='rgba(30,16,80,.16)';X.shadowBlur=60;X.shadowOffsetY=-6;rr(X0,y0,WW,1920-y0+60,46,'#F5F4F9');X.restore();X.save();X.beginPath();X.roundRect(X0,y0,WW,1920-y0+60,46);X.clip();fn();X.restore();X.save();X.strokeStyle='#E6E1F2';X.lineWidth=2;X.beginPath();X.roundRect(X0,y0,WW,1920-y0+60,46);X.stroke();X.restore()}
+function page(pg,cy,y0,a,flou,k=1){if(a<=0)return;const im=IM[flou?pg+'_f':pg+'_m'];/* page nette = menus et pastilles floutés (08/12) */if(!im.naturalWidth)return;const H=PG[pg].H,vis=Math.min(H-cy,(1920-y0)/S/k);if(vis<=0)return;
+ X.save();X.globalAlpha*=a;X.translate(540,y0);X.scale(k,k);X.translate(-540,-y0);X.drawImage(im,0,cy*3,1170,vis*3,X0,y0,WW,vis*S);X.restore()}
+function ecran(r,cy,y0){return{x:X0+r.x*S,y:y0+(r.y-cy)*S,w:r.w*S,h:r.h*S}}
+// élément soulevé : on recopie la zone nette de la capture, agrandie, avec ombre et contour violet
+function souleve(pg,r,cy,y0,a,plat){if(a<=0)return null;const e=ecran(r,cy,y0),L=plat?1:1+.075*o3(a),cx=e.x+e.w/2,cyy=e.y+e.h/2;
+ X.save();X.translate(cx,cyy);X.scale(L,L);X.translate(-cx,-cyy);X.globalAlpha=plat?a:1;
+ if(!plat){X.save();X.shadowColor=`rgba(45,20,120,${.28*a})`;X.shadowBlur=60*a;X.shadowOffsetY=22*a;rr(e.x,e.y,e.w,e.h,24,'#fff');X.restore()}
+ X.save();X.beginPath();X.roundRect(e.x,e.y,e.w,e.h,plat?0:24);X.clip();X.drawImage(IM[plat?pg+'_m':pg],r.x*3,r.y*3,r.w*3,r.h*3,e.x,e.y,e.w,e.h);X.restore();
+ if(!plat){X.globalAlpha=a;X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(e.x-2,e.y-2,e.w+4,e.h+4,26);X.stroke()}X.restore();
+ return q=>({x:cx+(X0+q.x*S-cx)*L,y:cyy+(y0+(q.y-cy)*S-cyy)*L,w:q.w*S*L,h:q.h*S*L})}
+function curseur(x,y,k=1){X.save();X.translate(x,y);X.scale(k*1.25,k*1.25);X.shadowColor='rgba(0,0,0,.3)';X.shadowBlur=10;X.shadowOffsetY=4;X.beginPath();X.moveTo(0,0);X.lineTo(0,40);X.lineTo(10,30);X.lineTo(17,46);X.lineTo(24,43);X.lineTo(17,27);X.lineTo(30,27);X.closePath();X.fillStyle='#fff';X.fill();X.shadowColor='transparent';X.lineWidth=3;X.strokeStyle=INK;X.lineJoin='round';X.stroke();X.restore()}
+// ── titres au-dessus de la fenêtre
+const ORD=['PREMIER','DEUXIÈME','TROISIÈME'];
+function titres(b){const ty=b[1],a=b[2]||{};
+ if(a.hook){const L=[{t:a.titre,s:a.gros||150,c:V}];if(a.l1)L.push({t:a.l1,s:58,c:INK,ph:a.l_ph});if(a.l2)L.push({t:a.l2,s:58,c:INK,ph:a.l_ph,d:.15});return L}
+ if(ty==='stat'||ty==='h2h'||ty==='buteur')return[{t:a.titre,s:76,c:INK},{t:a.val,s:124,c:V,d:.75}];
+ if(ty==='affiche')return[{t:a.titre,s:88,c:V},{t:a.l1,s:50,c:INK,d:.2}];
+ if(ty==='appli')return[{t:'NINJASCORES',s:100,c:INK,icone:1},{t:TX.appli,s:40,c:SOUS,f:'S',w:900,d:.25}];
+ if(ty==='avis')return[{t:TX.ord[a.n-1],s:96,c:V}];
+ return a.q.map((q,k)=>({t:q,s:84,c:INK,d:k*.12}))}
+function dessineTitres(L,t0,t,yc,sortie,prev){const tot=L.reduce((s,l)=>s+l.s*1.08,0);let y=yc-tot/2;
+ L.forEach((l,k)=>{const h=l.s*1.08,yy=y+h/2;y+=h;const deb=Math.max(INTRO,(l.ph!=null?T(l.ph):t0))+(l.d||0),p=t-deb,meme=prev&&prev[k]&&prev[k].t===l.t&&l.ph==null;
+  if(p<0&&!meme)return;const e=meme?1:o3(p/.35),fl=meme?0:(1-o3(p/.3))*16;
+  X.save();X.globalAlpha=e*(1-sortie);X.filter=fl>.3?`blur(${fl}px)`:'none';const k2=meme?1:lerp(.86,1,bk(p/.32,1.4));X.translate(540,yy-sortie*40);X.scale(k2,k2);X.translate(-540,-yy);
+  if(l.icone){X.font=font(l.s);X.wordSpacing=(l.s*.17)+'px';const w=X.measureText(l.t).width;const x0=540-(w+l.s*1.1)/2;X.save();X.beginPath();X.roundRect(x0,yy-l.s*.45,l.s*.9,l.s*.9,l.s*.22);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,x0,yy-l.s*.45,l.s*.9,l.s*.9);X.restore();txt(l.t,x0+l.s*1.1,yy+3,l.s,l.c,700,'C','left',900)}
+  else txt(l.t,540,yy+3,l.s,l.c,l.w||700,l.f||'C','center',960);X.restore()})}
+function badgePro(t0,t,y){const p=t-t0-.4;zoom(540,y,bk(p/.3,2),p/.1,()=>{rr(540-112,y-24,224,48,24,INK);txt('STAT NINJAPRO',540,y+2,24,'#fff',900,'S')})}
+// ── avis cochés (cartes posées sur la fiche)
+function avisCartes(t,ks,tn){for(let j=0;j<ks.length;j++){const k=ks[j],y=1080+j*124,nouv=j===ks.length-1&&tn!=null,p=nouv?t-tn-.25:9;if(p<0)continue;const e=o3(p/.4),a=AV[k][2];
+ X.save();X.globalAlpha=cl(p/.2);X.translate(220*(1-e),0);X.save();X.shadowColor='rgba(45,20,120,.25)';X.shadowBlur=40;X.shadowOffsetY=14;rr(100,y,800,104,28,V);X.restore();
+ txt(`${TX.carte} ${k+1}`,140,y+32,24,'rgba(255,255,255,.72)',900,'S','left');txt(a.txt,140,y+70,44,'#fff',700,'C','left',650);
+ const pc=nouv?cl((p-.35)/.4):1;zoom(842,y+52,bk(pc/.6,2.2),pc*3,()=>{X.beginPath();X.arc(842,y+52,30,0,7);X.fillStyle='#fff';X.fill();coche(842,y+52,21,V,pc)});X.restore()}}
+const AV=B.filter(b=>b[1]==='avis');
+// ── chef d'orchestre
+let mem={};
+window.setT=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';const g=X.createLinearGradient(0,0,0,700);g.addColorStop(0,'#EFEBFB');g.addColorStop(1,'#FFFFFF');X.fillStyle=g;X.fillRect(0,0,1080,1920);X.globalAlpha=1;
+ let bi=0;for(let k=0;k<B.length;k++)if(t>=TB(B[k]))bi=k;const b=B[bi],t0=TB(b),p=t-t0,pb=bi?B[bi-1]:null,tp=pb?TB(pb):0;
+ const s=plan(b,p),sp=pb?plan(pb,t0-tp):s,u=pb?io(p/.75):1,y0=Y0(t)+(1-o3(Math.max(0,t-INTRO+.25)/.45))*700;
+ // caméra : même page = défilement continu ; autre page = fondu enchaîné
+ fenetre(y0,()=>{const meme=sp.pg===s.pg,f=lerp(sp.f,s.f,o3(p/.45));
+  if(meme){const cy=lerp(sp.cy,s.cy,u),k=lerp(sp.k||1,s.k||1,u);page(s.pg,cy,y0,1,false,k);page(s.pg,cy,y0,f,true,k);mem.cy=cy}
+  else{const cyA=sp.cy,cyB=s.cy;page(sp.pg,cyA,y0,1-u,false);page(sp.pg,cyA,y0,(1-u)*sp.f,true);page(s.pg,cyB,y0,u,false);page(s.pg,cyB,y0,u*f,true);mem.cy=cyB}});
+ const cy=mem.cy;
+ // élément soulevé : l'ancien s'efface, le nouveau se soulève une fois la caméra arrivée
+ const memeFo=sp.fo&&s.fo&&sp.fo.y===s.fo.y&&sp.pg===s.pg&&pb&&b[1]===pb[1];
+ if(sp.fo&&!memeFo&&pb&&p<.3)souleve(sp.pg,sp.fo,sp.pg===s.pg?cy:sp.cy,y0,1-p/.3,sp.plat);
+ let map=null;if(s.fo)map=souleve(s.pg,s.fo,cy,y0,memeFo?1:cl((p-.4)/.35),s.plat);
+ // pastilles entourées + curseur
+ if(s.pills&&map){const tc=memeFo?.15:.7;s.pills.forEach((q,j)=>{const e=map(q),pc=p-tc-j*.25;if(pc<0)return;const pad=10,pu=1+.06*Math.sin(cl(pc/.5)*Math.PI);
+   X.save();X.translate(e.x+e.w/2,e.y+e.h/2);X.scale(pu,pu);X.translate(-e.x-e.w/2,-e.y-e.h/2);X.strokeStyle=V;X.lineWidth=7;X.globalAlpha=o3(pc/.2);X.beginPath();X.roundRect(e.x-pad,e.y-pad,e.w+2*pad,e.h+2*pad,22);X.stroke();X.restore();
+   if(pc<.6){X.save();X.strokeStyle=V;X.globalAlpha=1-pc/.6;X.lineWidth=4;X.beginPath();X.roundRect(e.x-pad-40*pc,e.y-pad-40*pc,e.w+2*pad+80*pc,e.h+2*pad+80*pc,30);X.stroke();X.restore()}});
+  const q=s.pills[s.pills.length-1],e=map(q),dest=[e.x+e.w*.7,e.y+e.h*.75];let dep=mem.cur||[1120,1700];if(memeFo&&mem.cur)dep=mem.cur;
+  const m=io((p-(memeFo?0:.35))/.45),x=lerp(dep[0],dest[0],m),y=lerp(dep[1],dest[1],m),cl2=p-(memeFo?.45:.8);curseur(x,y,cl2>0&&cl2<.18?.85:1);if(m>=1)mem.cur=dest;mem.curT=t}
+ else if(!(s.pills))mem.cur=null;
+ // face-à-face : les lignes qui comptent s'allument et se cochent
+ if(s.h2h&&map&&s.h2h.ok){let j=0;PG.tat.h2h.forEach((l,k)=>{if(!s.h2h.ok[k])return;const pc=p-.95-(j++)*.3;if(pc<0)return;const e=map({x:l.x-4,y:l.y+2,w:l.w+8,h:l.h-4});
+   X.save();X.globalAlpha=o3(pc/.2);X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(e.x,e.y,e.w,e.h,16);X.stroke();X.restore();const ce=map({x:363,y:l.y+l.h/2,w:0,h:0});
+   zoom(ce.x,ce.y,bk(pc/.3,2.4),pc/.1,()=>{X.beginPath();X.arc(ce.x,ce.y,26,0,7);X.fillStyle=V;X.fill();coche(ce.x,ce.y,18,'#fff',cl(pc/.35))})})}
+ // avis posés sur la fiche
+ if(b[1]==='avis')avisCartes(t,[b[2].n-1],t0);if(b[1]==='question')avisCartes(t,AV.map((_,k)=>k),null);
+ if(b[1]==='question'){const z=t-T(b[0]+1);if(z>0)zoom(540,945,bk(z/.35,1.8),z/.1,()=>{X.save();X.shadowColor='rgba(45,20,120,.3)';X.shadowBlur=40;X.shadowOffsetY=12;rr(190,895,700,104,44,INK);X.restore();X.beginPath();X.moveTo(300,997);X.lineTo(286,1040);X.lineTo(356,997);X.fillStyle=INK;X.fill();txt(TX.com,540,948,50,'#fff',900,'S','center',640)})}
+ // titres (l'ancien s'envole, le nouveau arrive flou puis net)
+ const yc=440,L=titres(b),Lp=pb?titres(pb):null;
+ if(Lp&&p<.25){const garde=L.map((l,k)=>Lp[k]&&Lp[k].t===l.t);dessineTitres(Lp.map((l,k)=>garde[k]?{...l,t:''}:l),tp,t,yc,o3(p/.25),null)}
+ dessineTitres(L,t0,t,yc,0,Lp);if(b[2]&&b[2].pro)badgePro(t0,t,yc-(L.reduce((s,l)=>s+l.s*1.08,0))/2-34);
+ if(t>INTRO-.4)bande(t,b.M,cl((t-INTRO+.4)/.4));
+ if(INTRO&&t<INTRO)intro(t)};
+// vrai logo de l'en-tête de l'appli (kit-generer.mjs LOGO) : tête de ninja + NINJA (Barlow 800 italique) / SCORES (700, espacé, 50 %)
+function logoNS(cx,cy,s){X.save();X.textAlign='left';X.textBaseline='alphabetic';X.font=`italic 800 ${s}px BarlowApp`;const w1=X.measureText('NINJA').width;X.font=`italic 700 ${s*.611}px BarlowApp`;X.letterSpacing=(s*.0611)+'px';const w2=X.measureText('SCORES').width;
+ const hs=s*1.667,W=hs+s*.39+Math.max(w1,w2),x0=cx-W/2,xt=x0+hs+s*.39;if(IM.tete.naturalWidth)X.drawImage(IM.tete,x0,cy-hs/2,hs,hs);X.fillStyle=V;const ga=X.globalAlpha;X.globalAlpha=ga*.5;X.fillText('SCORES',xt,cy+s*.74);X.letterSpacing='0px';X.globalAlpha=ga;X.font=`italic 800 ${s}px BarlowApp`;X.fillText('NINJA',xt,cy+s*.06);X.restore()}
+function img(im,x,y,s){if(!im||!im.naturalWidth)return;const r=Math.min(s/im.naturalWidth,s/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;X.drawImage(im,x+(s-w)/2,y+(s-h)/2,w,h)}
+function carte(x,y,w,h,r){X.save();X.shadowColor='rgba(45,20,120,.10)';X.shadowBlur=40;X.shadowOffsetY=14;rr(x,y,w,h,r,'#fff');X.restore()}
+// texte en deux couleurs : les passages entre *…* en violet
+function mix(s,x,y,t,al='center',f='C',w=700,max=960){const seg=s.split('*');X.save();X.font=font(t,w,f);X.wordSpacing=f==='C'?(t*.17)+'px':'0px';let W=seg.reduce((a,p)=>a+X.measureText(p).width,0);if(W>max){t*=max/W;X.font=font(t,w,f);X.wordSpacing=f==='C'?(t*.17)+'px':'0px';W=seg.reduce((a,p)=>a+X.measureText(p).width,0)}
+ let xx=al==='center'?x-W/2:x;X.textBaseline='middle';X.textAlign='left';seg.forEach((p,i)=>{X.fillStyle=i%2?V:INK;X.fillText(p,xx,y);xx+=X.measureText(p).width});X.restore()}
+// frise des matchs en haut (match en cours encadré) + nom du match
+function bande(t,mi,a){const M=D.matchs,n=M.length,pw=128,g=16,W=n*pw+(n-1)*g;let x=540-W/2;X.save();X.globalAlpha=a;
+ M.forEach((m,k)=>{X.save();X.globalAlpha=a*(k===mi?1:.45);carte(x,58,pw,76,24);if(k===mi){X.strokeStyle=V;X.lineWidth=4;X.beginPath();X.roundRect(x,58,pw,76,24);X.stroke()}img(IM['d'+k],x+10,70,52);img(IM['e'+k],x+66,70,52);X.restore();x+=pw+g});
+ {const s=M[mi].nom||M[mi].equipes;X.font=font(46,600,'C');X.wordSpacing='7.8px';const w=Math.min(X.measureText(s).width,880),L=60,x0=540-(w+L+18)/2;img(IM['l'+mi],x0,168,L);txt(s,x0+L+18,198,46,INK,600,'C','left',880)}X.restore()}
+// ── écran d'ouverture : logo, jour, « ON ANALYSE LES 5 MATCHS », liste (heure, compétition, écussons), carte d'accroche aux ronds qui se cochent
+function intro(t){const I=D.intro,M=D.matchs,H=I.hook,sortie=cl((t-(INTRO-.32))/.32),a=1-o3(sortie),k=1+.12*io(sortie);
+  X.save();X.globalAlpha=a;const g=X.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#EFEBFB');g.addColorStop(1,'#FFFFFF');X.fillStyle=g;X.fillRect(0,0,1080,1920);
+  X.translate(540,960);X.scale(k,k);X.translate(-540,-960);if(sortie>0)X.filter=`blur(${sortie*14}px)`;
+  const el=(d,fn,y)=>{const p=t-d;if(p<0)return;zoom(540,y,lerp(.86,1,bk(p/.3,1.5)),o3(p/.18),fn)};
+  el(0,()=>logoNS(540,112,40),112);
+  el(.04,()=>{X.font=font(36,900,'S');const w=X.measureText(I.jour).width+80;carte(540-w/2,228,w,74,24);txt(I.jour,540,267,36,V,900,'S')},265);
+  el(.08,()=>mix(I.l1,540,392,64),392);el(.11,()=>mix(I.l2,540,466,64),466);
+  M.forEach((m,j)=>{const y=580+j*138;el(.15+j*.05,()=>{carte(80,y,920,116,30);if(H&&j===H.m){X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(82.5,y+2.5,915,111,28);X.stroke()}
+    X.font=font(30,900,'S');const hw=X.measureText(m.heure).width+34;rr(108,y+32,hw,52,15,V);txt(m.heure,108+hw/2,y+59,30,'#fff',900,'S');
+    const xl=108+hw+14;img(IM['l'+j],xl,y+27,62);img(IM['d'+j],xl+66,y+25,66);img(IM['e'+j],906,y+25,66);txt(m.nom||m.equipes,(xl+132+906)/2,y+61,40,INK,600,'C','center',906-xl-152)},y+58)});
+  if(H){const y=580+M.length*138+28,ts=T(H.ph),dur=Math.max(.8,(T(H.ph+1)-ts)*.7),pas=Math.min(.16,dur/H.sur);let cnt=0;for(let i=0;i<H.n;i++)if(t>=ts+i*pas)cnt=i+1;
+    el(.42,()=>{carte(80,y,920,290,30);img(IM[(H.cote?'e':'d')+H.m],116,y+30,70);txt(H.label,206,y+66,30,SOUS,900,'S','left',760);
+      mix(`${H.txt} : *${t>=ts?cnt+' sur '+H.sur:'?'}*`,206,y+122,52,'left');
+      const R=64,G=21,W=H.sur*R+(H.sur-1)*G,x0=540-W/2;for(let i=0;i<H.sur;i++){const cx=x0+i*(R+G)+R/2,cy=y+222,pc=t-(ts+i*pas);
+        if(i<H.n&&pc>=0)zoom(cx,cy,bk(pc/.25,2.2),1,()=>{X.beginPath();X.arc(cx,cy,R/2,0,7);X.fillStyle=V;X.fill();coche(cx,cy,R*.34,'#fff',cl(pc/.2))});
+        else{X.beginPath();X.arc(cx,cy,R/2-2,0,7);X.strokeStyle='#D9D3EC';X.lineWidth=4;X.stroke()}}},y+145)}
+  X.restore()}
+window.setT(0);
+</script></body></html>
