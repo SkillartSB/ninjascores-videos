@@ -123,6 +123,7 @@ def verifier(p, ref_fr=None):
         if p['ordre'] == ref_fr['ordre']: E.append('ordre identique à la vidéo française : change l’ordre des matchs')
         if (A['match'], A['ligne']) == (ref_fr['accroche']['match'], ref_fr['accroche']['ligne']): E.append('même accroche que la vidéo française : choisis un autre match ou une autre stat')
         fr_l = {(x['match'], s['ligne']) for x in ref_fr['matchs'] for s in x['stats']}
+        if (A['match'], A['ligne']) in fr_l: E.append('accroche : cette stat est déjà dans la vidéo française, prends-en une autre')
         for x in p['matchs']:
             for s in x['stats']:
                 if (x['match'], s['ligne']) in fr_l: E.append(f'match {x["match"]} : « {s["ligne"]} » déjà utilisé dans la vidéo française, prends une autre stat')

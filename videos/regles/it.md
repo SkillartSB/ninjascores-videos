@@ -20,7 +20,7 @@ Tu rends un PLAN au format JSON demandé. Le programme assemble : accroche (2 ph
 - Dans les phrases lues, nombres TOUJOURS en lettres (« dieci », « otto »). Une seule phrase par élément, terminée par . ! ou ?
 - Jamais de deux-points. Phrases simples, ton parlé naturel italien (pas de calque du français).
 - Vocabulaire : « parere », jamais « pronostico ». Jamais de quote, scommesse, bookmaker, puntate, schedine, soldi, promesse de gain.
-- Noms usuels italiens (Napoli, Siviglia, Barcellona, il Bayern, l'Atlético, il City). « noms » donne les deux noms courts écran par match.
+- Noms usuels italiens (Napoli, Siviglia, Barcellona, il Bayern, l'Atlético, il City), avec l'article italien devant les clubs qui le prennent (l'Ajax, il Getafe, il Porto, il Granada) : « Si comincia con l'Ajax contro il Getafe ». « noms » donne les deux noms courts écran par match.
 - « ordre » : public italien d'abord (Serie A, Coppa Italia, clubs italiens en coupe d'Europe), puis les grands clubs. Différent de l'ordre français.
 - Total 150 à 190 mots.
 
