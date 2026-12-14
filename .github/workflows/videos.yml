@@ -39,21 +39,26 @@ jobs:
           P="${{ github.event.inputs.pays }}"; [ -z "$P" ] && P="fr,it"
           echo "jour=$J" >> $GITHUB_OUTPUT; echo "pays=$(echo $P | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> $GITHUB_OUTPUT
       - name: Choix des matchs
-        run: cd videos && python3 choisir.py ${{ steps.j.outputs.jour }} travail/${{ steps.j.outputs.jour }}
+        run: |
+          cd videos && python3 choisir.py ${{ steps.j.outputs.jour }} travail/${{ steps.j.outputs.jour }}
       - name: Fiches NinjaScores
-        run: cd videos && python3 preparer.py travail/${{ steps.j.outputs.jour }}
+        run: |
+          cd videos && python3 preparer.py travail/${{ steps.j.outputs.jour }}
       - name: Script France
         env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
-        run: cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} fr
+        run: |
+          cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} fr
       - name: Script Italie
         if: contains(steps.j.outputs.pays, 'it')
         env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
-        run: cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} it
+        run: |
+          cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} it
       - uses: actions/upload-artifact@v4
         with: { name: travail, path: videos/travail, retention-days: 2 }
       - name: Prévenir en cas d'échec
         if: failure()
-        run: cd videos && python3 telegram.py texte "⚠️ Vidéos du ${{ steps.j.outputs.jour }} : échec à l'étape des scripts. Je regarde."
+        run: |
+          cd videos && python3 telegram.py texte "⚠️ Vidéos du ${{ steps.j.outputs.jour }}, échec à l'étape des scripts. Je regarde."
   video:
     needs: scripts
     runs-on: ubuntu-latest
@@ -88,7 +93,9 @@ jobs:
           PY
       - name: Vidéo ${{ matrix.pays }}
         env: { ELEVENLABS_API_KEY: '${{ secrets.ELEVENLABS_API_KEY }}' }
-        run: cd videos && sh fabriquer.sh ${{ needs.scripts.outputs.jour }} ${{ matrix.pays }}
+        run: |
+          cd videos && sh fabriquer.sh ${{ needs.scripts.outputs.jour }} ${{ matrix.pays }}
       - name: Prévenir en cas d'échec
         if: failure()
-        run: cd videos && python3 telegram.py texte "⚠️ Vidéo ${{ matrix.pays }} du ${{ needs.scripts.outputs.jour }} non fabriquée. Je regarde."
+        run: |
+          cd videos && python3 telegram.py texte "⚠️ Vidéo ${{ matrix.pays }} du ${{ needs.scripts.outputs.jour }} non fabriquée. Je regarde."
