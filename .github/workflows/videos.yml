@@ -80,7 +80,7 @@ jobs:
       - name: Outils
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-noto-color-emoji > /dev/null
-          pip install -q pillow faster-whisper imageio-ffmpeg
+          pip install -q pillow faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.2 imageio-ffmpeg
           cd videos/assets/fonts
           curl -s "https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@700,900&display=swap" -o f.css
           python3 - <<'PY'
