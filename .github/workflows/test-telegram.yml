@@ -10,5 +10,8 @@ jobs:
         run: |
           R=$(curl -s "https://api.telegram.org/bot$TG/getUpdates")
           CHAT=$(echo "$R" | jq -r '[.result[] | .message.chat.id // empty] | last')
+          echo "ok=$(echo "$R" | jq .ok) nb=$(echo "$R" | jq '.result|length') types=$(echo "$R" | jq -c '[.result[]|keys[1]]')"
+          curl -s "https://api.telegram.org/bot$TG/getWebhookInfo" | jq -c '{url:(.result.url!=""),pending:.result.pending_update_count}'
+          curl -s "https://api.telegram.org/bot$TG/getMe" | jq -c '{u:.result.username}'
           echo "chat=$CHAT"
           curl -s -o /dev/null -w "%{http_code}\n" "https://api.telegram.org/bot$TG/sendMessage" -d chat_id="$CHAT" --data-urlencode text="✅ Bot NinjaScores Vidéos connecté. C'est ici que tu recevras les scripts à valider et les vidéos."
