@@ -54,21 +54,22 @@ function liste(p){const I=D.intro;const el=(d,fn,y)=>{const q=p-d;if(q<0)return;
 let prevM=null;
 window.setT=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';X.globalAlpha=1;const g=X.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#EFEBFB');g.addColorStop(1,'#FFFFFF');X.fillStyle=g;X.fillRect(0,0,1080,1920);
  let bi=0;for(let k=0;k<B.length;k++)if(t>=TB(B[k]))bi=k;const b=B[bi],t0=TB(b),p=t-t0,pb=bi?B[bi-1]:null,ty=b[1],a=b[2]||{};
+ const HK=ty==='stat'&&a.hook,HD=bi+1<B.length?TB(B[bi+1])-t0:6;if(HK){const k=1+.06*io(cl(p/HD));X.translate(540,900);X.scale(k,k);X.translate(-540,-900)}
  const ent=o3(t/.25);X.globalAlpha=ent;logoNS(540,112,40);X.globalAlpha=1;
  if(ty==='liste'){const s=cl(p/.3);X.globalAlpha=1;liste(p);return}
  if(ty==='question'){mix(a.q[0],540,300,72);mix(a.q[1],540,385,72);const AV=B.filter(x=>x[1]==='avis');AV.forEach((v,k)=>{const y=520+k*190,pc=p-.1-k*.08;if(pc<0)return;zoom(540,y+75,lerp(.9,1,bk(pc/.3)),pc/.15,()=>{carte(90,y,900,160,36);img(IM['d'+v.M],120,y+40,80);img(IM['e'+v.M],210,y+40,80);img(IM['l'+v.M],800,y+50,60);
    txt(`${TX.carte} ${k+1}`,320,y+55,26,SOUS,900,'S','left');txt(v[2].txt,320,y+105,44,INK,700,'C','left',455);X.beginPath();X.arc(920,y+80,34,0,7);X.fillStyle=V;X.fill();coche(920,y+80,23,'#fff',1)})});
   const z=t-T(b[0]+1);if(z>0)zoom(540,1560,bk(z/.35,1.8),z/.1,()=>{rr(240,1500,600,110,55,INK);txt(TX.com,540,1557,46,'#fff',900,'S','center',540)});return}
  // étiquette jour · partita k di n
- const lab=`${D.intro.jour} · ${TX.partita} ${b.M+1} ${TX.di} ${M.length}`;txt(lab,540,222,32,V,900,'S');
+ const lab=HK?D.intro.jour:`${D.intro.jour} · ${TX.partita} ${b.M+1} ${TX.di} ${M.length}`;txt(lab,540,222,32,V,900,'S');
  // les deux écussons : glissent quand on change de match
  const pm=pb&&pb[1]!=='liste'?pb.M:null,chg=pm!=null&&pm!==b.M,u=chg?io(p/.5):1;
  if(chg)duel(pm,1-u,u*600);duel(b.M,chg?u:o3(p/.3),chg?(1-u)*600:0);
  if(ty==='affiche'){forme(b.M,760,p-.3);txt(a.l1||'',540,1110,40,SOUS,900,'S');const f=M[b.M].forme||[];
   [0,1].forEach(j=>{if(!f[j])return;const pc=p-.6-j*.12;if(pc<0)return;const y=1200+j*190;zoom(540,y+75,lerp(.9,1,bk(pc/.3)),pc/.15,()=>{carte(150,y,780,150,36);img(IM[(j?'e':'d')+b.M],190,y+25,100);
    const [v,n,d]=f[j].resume.match(/\d+/g).map(Number);txt(`${v} V · ${n} N · ${d} D`,600,y+60,54,INK,700,'C','center',520);txt(TX.forme||'',600,y+112,26,SOUS,900,'S')})});return}
- if(ty==='stat'&&a.hook){const f=M[b.M].forme;forme(b.M,700,p,a.cote);const cnt=Math.round(a.n*o3((p-.6)/.8));zoom(540,1130,lerp(.8,1,bk((p-.5)/.4,1.4)),(p-.5)/.2,()=>txt(`${cnt}/${a.sur}`,540,1130,230,V,700,'C'));
-  const q=t-T(a.l_ph!=null?a.l_ph:1);if(q>0||p>1.2){zoom(540,1330,lerp(.9,1,bk(Math.max(q,p-1.2)/.3)),Math.max(q,p-1.2)/.15,()=>{txt(a.l1,540,1320,56,INK,600,'C');if(a.l2)txt(a.l2,540,1392,44,SOUS,900,'S')})}return}
+ if(ty==='stat'&&a.hook){const f=M[b.M].forme;forme(b.M,700,p,a.cote);const pr=cl((p-.6)/1.8),vv=a.n*pr,cnt=Math.floor(vv+1e-6),pop=pr<1?.07*Math.max(0,1-(vv-cnt)*3):0;zoom(540,1130,lerp(.8,1,bk((p-.5)/.4,1.4))+pop,(p-.5)/.2,()=>txt(`${cnt}/${a.sur}`,540,1130,230,V,700,'C'));
+  const q=t-T(a.l_ph!=null?a.l_ph:1);if(q>0||p>1.2){zoom(540,1330,lerp(.9,1,bk(Math.max(q,p-1.2)/.3)),Math.max(q,p-1.2)/.15,()=>{txt(a.l1,540,1320,56,INK,600,'C');if(a.l2)txt(a.l2,540,1392,44,SOUS,900,'S')})}{const q0=p-Math.max(2.4,HD-3.6);if(q0>0){zoom(540,1530,lerp(.9,1,bk(q0/.3)),q0/.2,()=>mix(D.intro.l1+' '+(D.intro.l2||''),540,1530,44));M.forEach((m,j)=>{const pc=q0-.25-j*.22;if(pc<0)return;const x=65+j*192;zoom(x+86,1660,lerp(.6,1,bk(pc/.3,1.8)),pc/.12,()=>{carte(x,1600,172,120,28);img(IM['d'+j],x+14,1630,62);img(IM['e'+j],x+96,1630,62)})})}}return}
  if(ty==='stat'){stat(b,p);return}
  if(ty==='avis'){const sb=[...B.slice(0,bi)].reverse().find(x=>x[1]==='stat'&&x.M===b.M&&!(x[2].hook));if(sb){X.save();X.globalAlpha=.9;stat(sb,9);X.restore()}else forme(b.M,760,9);avisPill(a.n,a.txt,p);
   txt(TX.ord[a.n-1],540,1632,30,V,900,'S');return}};

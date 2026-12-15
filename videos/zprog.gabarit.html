@@ -14,7 +14,7 @@ canvas{position:absolute;left:0;top:0}
 // (ronds qui se cochent), puis frise des matchs en haut + vraie fiche de l'appli. Vrai logo de l'en-tête de l'appli (tête de ninja + NINJA/SCORES violet).
 // Caméra qui défile, page floutée, ligne de stat soulevée, pastille entourée + curseur, avis cochés, 60 i/s. Aucune cote.
 const D=window.D,PH=D.ph,B=D.beats,PG=D.pages,TX=D.tx;{let cm=0;B.forEach(b=>{if(b[2]&&b[2].m!=null)cm=b[2].m;b.M=cm})}window.DUREE=D.duree;window.SONS=[];
-const INK='#14121F',V='#6133E0',SOUS='#6133E0',GRIS='#E4DFF2';
+const INK='#14121F',V='#6133E0',ROUGE='#E2463F',SOUS='#6133E0',GRIS='#E4DFF2';
 const cl=x=>Math.max(0,Math.min(1,x)),o3=x=>1-Math.pow(1-cl(x),3),bk=(x,c=1.7)=>{x=cl(x);return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
 // 09/12 (Jules, « regarde Zonestat ») : écran « ON ANALYSE … » pendant les INTRO premières secondes, la voix démarre dessous.
 const INTRO=D.intro?(D.intro.jusqua?PH[D.intro.jusqua[0]][D.intro.jusqua[1]][1]-.06:(D.intro.duree||2.4)):0;
@@ -124,22 +124,24 @@ function bande(t,mi,a){const M=D.matchs,n=M.length,pw=128,g=16,W=n*pw+(n-1)*g;le
  M.forEach((m,k)=>{X.save();X.globalAlpha=a*(k===mi?1:.45);carte(x,58,pw,76,24);if(k===mi){X.strokeStyle=V;X.lineWidth=4;X.beginPath();X.roundRect(x,58,pw,76,24);X.stroke()}img(IM['d'+k],x+10,70,52);img(IM['e'+k],x+66,70,52);X.restore();x+=pw+g});
  {const s=M[mi].nom||M[mi].equipes;X.font=font(46,600,'C');X.wordSpacing='7.8px';const w=Math.min(X.measureText(s).width,880),L=60,x0=540-(w+L+18)/2;img(IM['l'+mi],x0,168,L);txt(s,x0+L+18,198,46,INK,600,'C','left',880)}X.restore()}
 // ── écran d'ouverture : logo, jour, « ON ANALYSE LES 5 MATCHS », liste (heure, compétition, écussons), carte d'accroche aux ronds qui se cochent
-function intro(t){const I=D.intro,M=D.matchs,H=I.hook,sortie=cl((t-(INTRO-.32))/.32),a=1-o3(sortie),k=1+.12*io(sortie);
+function intro(t){const I=D.intro,M=D.matchs,H=I.hook,sortie=cl((t-(INTRO-.32))/.32),a=1-o3(sortie),k=(1+.12*io(sortie))*(1+.05*io(cl(t/INTRO)));
   X.save();X.globalAlpha=a;const g=X.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#EFEBFB');g.addColorStop(1,'#FFFFFF');X.fillStyle=g;X.fillRect(0,0,1080,1920);
   X.translate(540,960);X.scale(k,k);X.translate(-540,-960);if(sortie>0)X.filter=`blur(${sortie*14}px)`;
   const el=(d,fn,y)=>{const p=t-d;if(p<0)return;zoom(540,y,lerp(.86,1,bk(p/.3,1.5)),o3(p/.18),fn)};
   el(0,()=>logoNS(540,112,40),112);
   el(.04,()=>{X.font=font(36,900,'S');const w=X.measureText(I.jour).width+80;carte(540-w/2,228,w,74,24);txt(I.jour,540,267,36,V,900,'S')},265);
   el(.08,()=>mix(I.l1,540,392,64),392);el(.11,()=>mix(I.l2,540,466,64),466);
-  M.forEach((m,j)=>{const y=580+j*138;el(.15+j*.05,()=>{carte(80,y,920,116,30);if(H&&j===H.m){X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(82.5,y+2.5,915,111,28);X.stroke()}
+  M.forEach((m,j)=>{const y=580+j*138;el(.15+j*.05,()=>{carte(80,y,920,116,30);if(H&&j===H.m){X.strokeStyle=V;X.lineWidth=5+3*Math.max(0,Math.sin(t*4.2));X.beginPath();X.roundRect(82.5,y+2.5,915,111,28);X.stroke()}
     X.font=font(30,900,'S');const hw=X.measureText(m.heure).width+34;rr(108,y+32,hw,52,15,V);txt(m.heure,108+hw/2,y+59,30,'#fff',900,'S');
     const xl=108+hw+14;img(IM['l'+j],xl,y+27,62);img(IM['d'+j],xl+66,y+25,66);img(IM['e'+j],906,y+25,66);txt(m.nom||m.equipes,(xl+132+906)/2,y+61,40,INK,600,'C','center',906-xl-152)},y+58)});
-  if(H){const y=580+M.length*138+28,ts=T(H.ph),dur=Math.max(.8,(T(H.ph+1)-ts)*.7),pas=Math.min(.16,dur/H.sur);let cnt=0;for(let i=0;i<H.n;i++)if(t>=ts+i*pas)cnt=i+1;
-    el(.42,()=>{carte(80,y,920,290,30);img(IM[(H.cote?'e':'d')+H.m],116,y+30,70);txt(H.label,206,y+66,30,SOUS,900,'S','left',760);
-      mix(`${H.txt} : *${t>=ts?cnt+' sur '+H.sur:'?'}*`,206,y+122,52,'left');
+  if(H){const y=580+M.length*138+28,ts=T(H.ph),dur=Math.max(.8,(T(H.ph+1)-ts)*.7),pas=Math.min(.32,dur/H.sur);let cnt=0;for(let i=0;i<H.n;i++)if(t>=ts+i*pas)cnt=i+1;
+    const te=ts+H.sur*pas,bump=x=>x>0?.07*Math.exp(-x*6)*Math.sin(x*18+1.6):0,br=1+.018*Math.sin(t*3.4)+bump(t-ts)+bump(t-te-.15);
+    el(.42,()=>{const cy0=y+145;X.translate(540,cy0);X.scale(br,br);X.translate(-540,-cy0);X.save();X.shadowColor='rgba(97,51,224,'+(.28+.18*Math.sin(t*3.4))+')';X.shadowBlur=60;X.shadowOffsetY=10;rr(80,y,920,290,30,'#fff');X.restore();X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(82.5,y+2.5,915,285,28);X.stroke();img(IM[(H.cote?'e':'d')+H.m],116,y+30,70);txt(H.label,206,y+66,30,SOUS,900,'S','left',760);
+      const vus=Math.min(H.sur,Math.floor((t-ts)/pas)+1);mix(`${H.txt} : *${t>=ts?cnt+' sur '+vus:'?'}*`,206,y+122,52,'left');
       const R=64,G=21,W=H.sur*R+(H.sur-1)*G,x0=540-W/2;for(let i=0;i<H.sur;i++){const cx=x0+i*(R+G)+R/2,cy=y+222,pc=t-(ts+i*pas);
         if(i<H.n&&pc>=0)zoom(cx,cy,bk(pc/.25,2.2),1,()=>{X.beginPath();X.arc(cx,cy,R/2,0,7);X.fillStyle=V;X.fill();coche(cx,cy,R*.34,'#fff',cl(pc/.2))});
-        else{X.beginPath();X.arc(cx,cy,R/2-2,0,7);X.strokeStyle='#D9D3EC';X.lineWidth=4;X.stroke()}}},y+145)}
+        else if(pc>=0)zoom(cx,cy,bk(pc/.25,2.2),1,()=>{X.beginPath();X.arc(cx,cy,R/2,0,7);X.fillStyle='#FBE3E2';X.fill();const r=R*.2,q=cl(pc/.2);X.strokeStyle='#E2463F';X.lineWidth=6;X.lineCap='round';X.beginPath();X.moveTo(cx-r,cy-r);X.lineTo(cx-r+2*r*q,cy-r+2*r*q);X.stroke();if(q>.5){const q2=(q-.5)*2;X.beginPath();X.moveTo(cx+r,cy-r);X.lineTo(cx+r-2*r*q2,cy-r+2*r*q2);X.stroke()}});
+        else{X.beginPath();X.arc(cx,cy,R/2-2,0,7);X.strokeStyle='#D9D3EC';X.lineWidth=4;X.stroke()}}const sw=((t-te)%1.5)/.55;if(t>te&&sw<1){X.save();X.beginPath();for(let i=0;i<H.sur;i++){X.moveTo(x0+i*(R+G)+R,y+222);X.arc(x0+i*(R+G)+R/2,y+222,R/2,0,7)}X.clip();const gx=x0-120+(W+240)*sw,g2=X.createLinearGradient(gx-70,0,gx+70,0);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(.5,'rgba(255,255,255,.75)');g2.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g2;X.fillRect(gx-70,y+180,140,90);X.restore()}},y+145);const pz=t-(ts+H.sur*pas+.15);if(pz>0)zoom(540,y+440,bk(pz/.35,2.4)*(1+.03*Math.sin(pz*5)),pz/.12,()=>txt(`${H.n}/${H.sur}`,540,y+440,190,H.n/H.sur>=.5?V:ROUGE,700,'C'))}
   X.restore()}
 window.setT(0);
 </script></body></html>

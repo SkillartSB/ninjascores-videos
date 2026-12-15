@@ -1,7 +1,7 @@
 # telegram.py — envoie un fichier au bot @ninjascores_videos_bot (conversation de Jules).
 #   python3 telegram.py video <fichier.mp4> "<légende>"   |   python3 telegram.py texte "<message>"
 # 16/12 : largeur, hauteur, durée et vignette envoyées avec la vidéo — sans elles Telegram l'affichait en CARRÉ, étirée.
-import os, re, sys, json, uuid, shutil, subprocess, tempfile, urllib.request
+import os, re, sys, json, time, uuid, shutil, subprocess, tempfile, urllib.request
 TG, CHAT = os.environ['TELEGRAM_BOT_TOKEN'], os.environ['TELEGRAM_CHAT_ID']
 def ffmpeg():
     f = shutil.which('ffmpeg')
@@ -19,7 +19,12 @@ def appel(methode, champs, fichiers=()):
         corps += f'--{b}\r\nContent-Disposition: form-data; name="{nom}"; filename="{os.path.basename(chemin)}"\r\nContent-Type: {typ}\r\n\r\n'.encode() + open(chemin, 'rb').read() + b'\r\n'
     corps += f'--{b}--\r\n'.encode()
     req = urllib.request.Request(f'https://api.telegram.org/bot{TG}/{methode}', data=corps, headers={'Content-Type': f'multipart/form-data; boundary={b}'})
-    r = json.load(urllib.request.urlopen(req, timeout=300)); assert r.get('ok'), r.get('description'); return r
+    for essai in range(4):   # 16/12 : « Connection reset by peer » a fait perdre la FR du 17/12 → 4 tentatives
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=300)); assert r.get('ok'), r.get('description'); return r
+        except Exception as e:
+            if essai == 3: raise
+            print('telegram : nouvel essai après', e); time.sleep(15 * (essai + 1))
 if sys.argv[1] == 'video':
     v = sys.argv[2]; w, h, d = infos(v)
     vig = os.path.join(tempfile.mkdtemp(), 'vignette.jpg')
