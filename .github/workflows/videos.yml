@@ -12,10 +12,15 @@ on:
         description: 'fr, it ou fr,it'
         required: false
         default: 'fr,it'
+      telegram:
+        description: 'Envoyer sur Telegram (non = test, vidéos seulement sur GitHub)'
+        required: false
+        default: 'oui'
 concurrency: { group: videos, cancel-in-progress: false }
 env:
   CHROME: /usr/bin/google-chrome
   TMPD: /tmp
+  ENVOI: ${{ github.event.inputs.telegram || 'oui' }}
   PRO_INJECT: ${{ secrets.PRO_INJECT }}
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -58,7 +63,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'video-${{ matrix.pays }}', path: 'videos/travail/*/NINJASCORES*.mp4', retention-days: 1 }
       - name: Prévenir en cas d'échec
-        if: failure()
+        if: failure() && env.ENVOI != 'non'
         run: |
           cd videos && python3 telegram.py texte "⚠️ Vidéos du ${{ steps.j.outputs.jour }}, échec à l'étape des scripts. Je regarde."
   video:
@@ -84,14 +89,21 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-noto-color-emoji > /dev/null
           pip install -q pillow faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.2 imageio-ffmpeg
           cd videos/assets/fonts
-          curl -s "https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@700,900&display=swap" -o f.css
+          # une police à la fois, graisse vérifiée : demandées ensemble, l'API ne renvoyait pas Satoshi 900 (petits textes en police à empattements, 15/12)
           python3 - <<'PY'
-          import re, urllib.request
-          css = open('f.css').read(); noms = {('Clash Display','600'):'ClashDisplay-Semibold.otf',('Clash Display','700'):'ClashDisplay-Bold.otf',('Satoshi','700'):'Satoshi-Bold.otf',('Satoshi','900'):'Satoshi-Black.otf'}
-          for bloc in css.split('@font-face')[1:]:
-              fam = re.search(r"font-family: '([^']+)'", bloc).group(1); w = re.search(r'font-weight: (\d+)', bloc).group(1)
-              url = 'https:' + re.search(r"url\('([^']+\.woff2)'\)", bloc).group(1)
-              if (fam, w) in noms: open(noms[(fam, w)], 'wb').write(urllib.request.urlopen(url).read()); print(noms[(fam, w)])
+          import re, time, urllib.request
+          voulu = [('clash-display', '600', 'ClashDisplay-Semibold.otf'), ('clash-display', '700', 'ClashDisplay-Bold.otf'),
+                   ('satoshi', '700', 'Satoshi-Bold.otf'), ('satoshi', '900', 'Satoshi-Black.otf')]
+          for slug, w, nom in voulu:
+              for essai in range(5):
+                  css = urllib.request.urlopen(f'https://api.fontshare.com/v2/css?f[]={slug}@{w}&display=swap', timeout=30).read().decode()
+                  bon = [bl for bl in css.split('@font-face')[1:] if re.search(r'font-weight: (\d+);', bl).group(1) == w]
+                  if bon: break
+                  time.sleep(3)
+              assert bon, f'police introuvable : {slug} {w}'
+              url = 'https:' + re.search(r"url\('([^']+\.woff2)'\)", bon[0]).group(1)
+              data = urllib.request.urlopen(url, timeout=60).read(); assert len(data) > 10000, nom
+              open(nom, 'wb').write(data); print(nom, len(data))
           PY
       - name: Vidéo ${{ matrix.pays }}
         env: { ELEVENLABS_API_KEY: '${{ secrets.ELEVENLABS_API_KEY }}' }
@@ -100,6 +112,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'video-${{ matrix.pays }}', path: 'videos/travail/*/NINJASCORES*.mp4', retention-days: 1 }
       - name: Prévenir en cas d'échec
-        if: failure()
+        if: failure() && env.ENVOI != 'non'
         run: |
           cd videos && python3 telegram.py texte "⚠️ Vidéo ${{ matrix.pays }} du ${{ needs.scripts.outputs.jour }} non fabriquée. Je regarde."

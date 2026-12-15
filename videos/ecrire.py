@@ -136,13 +136,17 @@ demande = (f"Vidéo du {JOUR} {J.strftime('%d/%m/%Y')} ({len(M)} matchs, publié
 if ref_fr: demande += "\nPLAN DE LA VIDÉO FRANÇAISE DU MÊME JOUR (à NE PAS reproduire : autre ordre, autre accroche, autres stats pour chaque match) :\n" + json.dumps(ref_fr, ensure_ascii=False)
 msgs = [{"role": "user", "content": demande}]
 for essai in range(4):
-    r = client.beta.messages.create(model='claude-opus-5-5', max_tokens=16000, betas=['server-side-fallback-2026-07-01'], fallbacks='default',
-                                    system=[{"type": "text", "text": REGLES, "cache_control": {"type": "ephemeral"}}],
-                                    output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}}, messages=msgs)
+    # 15/12 : Sonnet 5.5 (2 fois moins cher qu'Opus) pour les 3 premiers essais, Opus 5.5 seulement en dernier recours
+    commun = dict(max_tokens=16000, system=[{"type": "text", "text": REGLES, "cache_control": {"type": "ephemeral"}}], messages=msgs)
+    if essai < 3:
+        r = client.messages.create(model='claude-sonnet-5-5', output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}}, **commun)
+    else:
+        r = client.beta.messages.create(model='claude-opus-5-5', betas=['server-side-fallback-2026-07-01'], fallbacks='default',
+                                        output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}}, **commun)
     if r.stop_reason == 'refusal': sys.exit('Claude a refusé : ' + str(r.stop_details))
     txt = next(b.text for b in r.content if b.type == 'text'); p = json.loads(txt)
     E, TOUT = verifier(p, ref_fr)
-    print(f'essai {essai + 1} :', 'OK' if not E else f'{len(E)} erreurs', '·', r.usage.input_tokens, 'entrée', r.usage.output_tokens, 'sortie')
+    print(f'essai {essai + 1} ({r.model}) :', 'OK' if not E else f'{len(E)} erreurs', '·', r.usage.input_tokens, 'entrée', r.usage.output_tokens, 'sortie', getattr(r.usage, 'cache_read_input_tokens', 0) or 0, 'cache lu', getattr(r.usage, 'cache_creation_input_tokens', 0) or 0, 'cache écrit')
     if not E: break
     for e in E: print('   ', e)
     msgs += [{"role": "assistant", "content": txt}, {"role": "user", "content": "Corrige ces erreurs et renvoie le plan complet :\n- " + '\n- '.join(E)}]
