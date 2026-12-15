@@ -31,7 +31,7 @@ try {
   if (manquantes) console.log('IMAGES MANQUANTES :', manquantes);
   const image = async (t, fichier, q = 93) => {
     await js(`window.setT(${t})`);
-    const r = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: q });
+    const r = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: q, clip: { x: 0, y: 0, width: 1080, height: 1920, scale: 1 } });
     fs.writeFileSync(fichier, Buffer.from(r.result.data, 'base64'));
   };
   const plage = (process.env.PLAGE || '').split(',').filter(Boolean).map(Number);   // 11/12 : extrait vidéo « debut,fin » pour les aperçus

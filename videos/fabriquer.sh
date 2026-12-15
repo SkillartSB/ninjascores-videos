@@ -25,4 +25,6 @@ PAYS=$( [ "$LG" = fr ] && echo France || echo Italie )
 SORTIE=$D/NINJASCORES$(echo $LG | tr a-z A-Z)-$J.mp4
 ffmpeg -y -v error -i motion-saas/out/$N.mp4 -i $P/voix.mp3 -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur=2" -shortest -c:a aac -b:a 192k -ar 48000 -movflags +faststart $SORTIE
 ls -l $SORTIE
+# garde-fou 16/12 : une vidéo qui n'est pas en 1080×1920 ne part pas
+ffmpeg -i $SORTIE 2>&1 | grep -q 'Video:.* 1080x1920' || { echo "FORMAT FAUX"; ffmpeg -i $SORTIE 2>&1 | grep Video; exit 1; }
 python3 telegram.py video $SORTIE "Vidéos - $JOUR - $PAYS"
