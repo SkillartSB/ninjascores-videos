@@ -14,7 +14,7 @@ canvas{position:absolute;left:0;top:0}
 // (ronds qui se cochent), puis frise des matchs en haut + vraie fiche de l'appli. Vrai logo de l'en-tête de l'appli (tête de ninja + NINJA/SCORES violet).
 // Caméra qui défile, page floutée, ligne de stat soulevée, pastille entourée + curseur, avis cochés, 60 i/s. Aucune cote.
 const D=window.D,PH=D.ph,B=D.beats,PG=D.pages,TX=D.tx;{let cm=0;B.forEach(b=>{if(b[2]&&b[2].m!=null)cm=b[2].m;b.M=cm})}window.DUREE=D.duree;window.SONS=[];
-const INK='#14121F',V='#6133E0',SOUS='#8A84A3',GRIS='#E4DFF2';
+const INK='#14121F',V='#6133E0',SOUS='#6133E0',GRIS='#E4DFF2';
 const cl=x=>Math.max(0,Math.min(1,x)),o3=x=>1-Math.pow(1-cl(x),3),bk=(x,c=1.7)=>{x=cl(x);return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
 // 09/12 (Jules, « regarde Zonestat ») : écran « ON ANALYSE … » pendant les INTRO premières secondes, la voix démarre dessous.
 const INTRO=D.intro?(D.intro.jusqua?PH[D.intro.jusqua[0]][D.intro.jusqua[1]][1]-.06:(D.intro.duree||2.4)):0;

@@ -12,7 +12,7 @@
 // zface.gabarit.html (15/12/2026) — direction 3 « FACE À FACE » choisie par Jules pour l'ITALIE : les deux écussons en grand, la forme en pastilles V/N/D
 // de l'appli, une stat = deux barres (domicile violet / extérieur orange, couleurs de l'appli), avis en pastille cochée. Vrai logo de l'en-tête de l'appli.
 const D=window.D,PH=D.ph,B=D.beats,TX=D.tx,M=D.matchs;window.DUREE=D.duree;window.SONS=[];
-const INK='#14121F',V='#6133E0',SOUS='#8A84A3',OR='#F29D0C',VERT='#1FA35C',ROUGE='#E2463F',NUL='#F08A24';
+const INK='#14121F',V='#6133E0',SOUS='#6133E0',OR='#F29D0C',VERT='#1FA35C',ROUGE='#E2463F',NUL='#F08A24';
 const cl=x=>Math.max(0,Math.min(1,x)),o3=x=>1-Math.pow(1-cl(x),3),bk=(x,c=1.7)=>{x=cl(x);return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
 const T=i=>i<PH.length?PH[i][0][1]-.06:D.duree,TB=b=>b[2]&&b[2].mot!=null?PH[b[0]][b[2].mot][1]-.06:(b[0]===0?0:T(b[0]));
 {let cm=0;B.forEach(b=>{if(b[2]&&b[2].m!=null)cm=b[2].m;b.M=cm})}
