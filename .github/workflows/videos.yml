@@ -1,12 +1,12 @@
-name: Vidéos du jour
+name: Vidéos du lendemain
 # Chaque matin : choix des matchs, fiches, scripts FR + IT (Claude), puis les deux vidéos en parallèle, livrées sur Telegram.
 on:
   schedule:
-    - cron: '0 5 * * *'          # 6 h à Paris l'hiver, 7 h l'été
+    - cron: '0 6 * * *'          # 17/12 : vidéos des matchs du LENDEMAIN (postées la veille à 20 h Paris). GitHub retarde parfois de plusieurs heures : partir tôt.
   workflow_dispatch:
     inputs:
       date:
-        description: 'Jour des matchs (AAAA-MM-JJ), vide = aujourd’hui'
+        description: 'Jour des matchs (AAAA-MM-JJ), vide = demain'
         required: false
       pays:
         description: 'fr, it ou fr,it'
@@ -40,7 +40,7 @@ jobs:
       - run: pip install -q anthropic
       - id: j
         run: |
-          J="${{ github.event.inputs.date }}"; [ -z "$J" ] && J=$(TZ=Europe/Paris date +%F)
+          J="${{ github.event.inputs.date }}"; [ -z "$J" ] && J=$(TZ=Europe/Paris date -d tomorrow +%F)
           P="${{ github.event.inputs.pays }}"; [ -z "$P" ] && P="fr,it"
           echo "jour=$J" >> $GITHUB_OUTPUT; echo "pays=$(echo $P | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> $GITHUB_OUTPUT
       - name: Choix des matchs
