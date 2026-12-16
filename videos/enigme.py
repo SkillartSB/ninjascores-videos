@@ -10,6 +10,7 @@ FF = os.environ.get('FF') or shutil.which('ffmpeg') or __import__('imageio_ffmpe
 def norm(m):
     m = unicodedata.normalize('NFD', m.lower()); return re.sub('[^a-z0-9]', '', ''.join(c for c in m if unicodedata.category(c) != 'Mn'))
 from faster_whisper import WhisperModel
+if os.path.exists(os.path.join(D, 'voix-sans-pauses.mp3')): shutil.copyfile(os.path.join(D, 'voix-sans-pauses.mp3'), os.path.join(D, 'voix.mp3'))   # relance : repartir de la voix d'origine
 segs, _ = WhisperModel('medium', device='cpu', compute_type='int8').transcribe(os.path.join(D, 'voix.mp3'), language=os.environ.get('LANGUE', json.load(open(os.path.join(D, 'enigme.json'))).get('langue', 'fr')), word_timestamps=True, condition_on_previous_text=False)
 ENT = [(w.word.strip(), float(w.start), float(w.end)) for s in segs for w in s.words if w.word.strip()]
 S = open(os.path.join(D, 'script.txt')).read().replace(' !', '!').replace(' ?', '?').split()
@@ -29,6 +30,28 @@ PH, cur = [], []
 for k, m in enumerate(S):
     cur.append([m, round(tps[k][0], 2), round(tps[k][1], 2)])
     if re.search(r'[.!?]$', m): PH.append(cur); cur = []
+# 17/12 (test auto du 18/12) : une réponse courte (« Neuf. ») laissait 0,5 s au compteur, qui en demande 0,75 : la carte
+# suivante arrivait sur « 1/10 ». On allonge le silence après chaque réponse pour tenir 1,2 s entre le début de la réponse et
+# la phrase suivante (voix.mp3 refait avec ces silences, l'original gardé en voix-sans-pauses.mp3).
+REVS = sorted({b['rev'] for c in json.load(open(os.path.join(D, 'enigme.json')))['matchs'] for b in c.get('blocs', []) if b.get('rev') is not None})
+pauses = []
+for r in REVS:
+    if r + 1 < len(PH):
+        manque = 1.2 - (PH[r + 1][0][1] - PH[r][0][1])
+        if manque > .05: pauses.append((PH[r][-1][2] + .05, round(manque, 2)))
+if pauses:
+    src = os.path.join(D, 'voix-sans-pauses.mp3')
+    if not os.path.exists(src): os.replace(os.path.join(D, 'voix.mp3'), src)
+    coupes = [0.0] + [c for c, _ in pauses]; morceaux, fc = [], []
+    for k, (c0, c1) in enumerate(zip(coupes, coupes[1:] + [None])):
+        fc.append(f"[0:a]atrim=start={c0}" + (f":end={c1}" if c1 else '') + f",asetpts=PTS-STARTPTS[m{k}]"); morceaux.append(f'[m{k}]')
+        if k < len(pauses): fc.append(f"aevalsrc=0:d={pauses[k][1]}:s=44100:c=mono,aformat=channel_layouts=mono[p{k}]"); morceaux.append(f'[p{k}]')
+    fc.append(''.join(morceaux) + f'concat=n={len(morceaux)}:v=0:a=1,aformat=channel_layouts=mono[s]')
+    subprocess.run([FF, '-y', '-v', 'error', '-i', src, '-filter_complex', ';'.join(fc), '-map', '[s]', '-b:a', '192k', os.path.join(D, 'voix.mp3')], check=True)
+    for ph in PH:
+        for w in ph:
+            dec = sum(p for c, p in pauses if w[1] >= c); w[1] = round(w[1] + dec, 2); w[2] = round(w[2] + dec, 2)
+    print('pauses ajoutées après les réponses :', pauses)
 info = subprocess.run([FF, '-hide_banner', '-i', os.path.join(D, 'voix.mp3')], capture_output=True, text=True).stderr
 h, m, s = info.split('Duration: ')[1].split(',')[0].split(':'); DUREE = round(int(h) * 3600 + int(m) * 60 + float(s) + .9, 2)
 P = json.load(open(os.path.join(D, 'enigme.json'))); FI = os.path.normpath(os.path.join(D, P.get('fiches', 'fiches')))
