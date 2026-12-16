@@ -1,5 +1,7 @@
 name: Vidéos du lendemain
 # Chaque matin : choix des matchs, fiches, scripts FR + IT (Claude), puis les deux vidéos en parallèle, livrées sur Telegram.
+# 17/12 : format « équipe mystère » (vidéo Bundesliga du 12/12 validée par Jules) à la place de « 5 matchs » (zmulti) ;
+# une compétition par pays quand c'est possible. Pays prévus ensuite : de, pt, pl, cs, tr (langues.py).
 on:
   schedule:
     - cron: '0 6 * * *'          # 17/12 : vidéos des matchs du LENDEMAIN (postées la veille à 20 h Paris). GitHub retarde parfois de plusieurs heures : partir tôt.
@@ -42,22 +44,17 @@ jobs:
         run: |
           J="${{ github.event.inputs.date }}"; [ -z "$J" ] && J=$(TZ=Europe/Paris date -d tomorrow +%F)
           P="${{ github.event.inputs.pays }}"; [ -z "$P" ] && P="fr,it"
-          echo "jour=$J" >> $GITHUB_OUTPUT; echo "pays=$(echo $P | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> $GITHUB_OUTPUT
-      - name: Choix des matchs
+          echo "jour=$J" >> $GITHUB_OUTPUT; echo "liste=$P" >> $GITHUB_OUTPUT; echo "pays=$(echo $P | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> $GITHUB_OUTPUT
+      - name: Choix des matchs (une compétition par pays)
         run: |
-          cd videos && python3 choisir.py ${{ steps.j.outputs.jour }} travail/${{ steps.j.outputs.jour }}
+          cd videos && python3 choisir_enigme.py ${{ steps.j.outputs.jour }} travail/${{ steps.j.outputs.jour }} ${{ steps.j.outputs.liste }}
       - name: Fiches NinjaScores
         run: |
-          cd videos && python3 preparer.py travail/${{ steps.j.outputs.jour }}
-      - name: Script France
+          cd videos && for P in $(echo ${{ steps.j.outputs.liste }} | tr ',' ' '); do python3 preparer.py travail/${{ steps.j.outputs.jour }}/$P travail/${{ steps.j.outputs.jour }}/fiches; done
+      - name: Scripts (un pays après l'autre, chacun différent des précédents)
         env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
         run: |
-          cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} fr
-      - name: Script Italie
-        if: contains(steps.j.outputs.pays, 'it')
-        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
-        run: |
-          cd videos && python3 ecrire.py travail/${{ steps.j.outputs.jour }} it
+          cd videos && for P in $(echo ${{ steps.j.outputs.liste }} | tr ',' ' '); do python3 ecrire_enigme.py travail/${{ steps.j.outputs.jour }} $P; done
       - uses: actions/upload-artifact@v4
         with: { name: travail, path: videos/travail, retention-days: 2 }
       - uses: actions/upload-artifact@v4
@@ -85,10 +82,12 @@ jobs:
         with: { name: travail, path: videos/travail }
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: whisper-medium }
+      - uses: actions/cache@v4
+        with: { path: ~/.rembg, key: rembg-isnet }
       - name: Outils
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-noto-color-emoji > /dev/null
-          pip install -q pillow faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.2 imageio-ffmpeg
+          pip install -q pillow faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.2 imageio-ffmpeg "rembg[cpu]==2.0.93"
           cd videos/assets/fonts
           # une police à la fois, graisse vérifiée : demandées ensemble, l'API ne renvoyait pas Satoshi 900 (petits textes en police à empattements, 15/12)
           python3 - <<'PY'
@@ -109,7 +108,7 @@ jobs:
       - name: Vidéo ${{ matrix.pays }}
         env: { ELEVENLABS_API_KEY: '${{ secrets.ELEVENLABS_API_KEY }}' }
         run: |
-          cd videos && sh fabriquer.sh ${{ needs.scripts.outputs.jour }} ${{ matrix.pays }}
+          cd videos && REMBG_HOME=$HOME/.rembg sh fabriquer_enigme.sh ${{ needs.scripts.outputs.jour }} ${{ matrix.pays }}
       - uses: actions/upload-artifact@v4
         if: always()   # 16/12 : garder la vidéo même si l'envoi Telegram échoue
         with: { name: 'video-${{ matrix.pays }}', path: 'videos/travail/*/NINJASCORES*.mp4', retention-days: 2, if-no-files-found: ignore }

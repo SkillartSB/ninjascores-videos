@@ -1,0 +1,250 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../assets/fonts/ClashDisplay-Semibold.otf);font-weight:600}
+@font-face{font-family:C;src:url(../assets/fonts/ClashDisplay-Bold.otf);font-weight:700}
+@font-face{font-family:S;src:url(../assets/fonts/Satoshi-Bold.otf);font-weight:700}
+@font-face{font-family:S;src:url(../assets/fonts/Satoshi-Black.otf);font-weight:900}
+*{margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#F4F2FA}
+canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1080" height="1920"></canvas>
+<!-- précharge des polices (le canvas ne les déclenche pas seul) -->
+<div style="position:absolute;left:-9999px;font-family:C;font-weight:700">a<b style="font-weight:600">a</b><i style="font-family:S;font-weight:900">a</i><u style="font-family:S;font-weight:700">a</u></div>
+<script>/*DATA*/</script><script>
+// enigme.gabarit.html (04/12/2026) — format « équipe mystère », fond clair aux couleurs de l'appli, sans appel vers l'appli.
+const D=window.D,M=D.matchs,PH=D.ph,MQ=D.mystere;window.DUREE=D.duree;window.SONS=[];
+// 11/12/2026 : TOUS les textes à l'écran paramétrables (version italienne), lettres de forme via TX.lettres
+// 10/12/2026 : textes à l'écran paramétrables (D.textes) + écran d'ouverture « ON ANALYSE … » avec têtes de joueurs (D.intro, phrase 0)
+const TX=Object.assign({avis:'NOTRE AVIS',serre:'TROP SERRÉ',pas_avis:'PAS D’AVIS',plus_tard:'ELLE JOUE PLUS TARD',pronos_q:'PRONOS QUOTIDIENS',stats1:'TOUTES LES STATS',stats2:'DANS L’APPLI NINJASCORES',gratuit1:'GRATUIT DANS',gratuit2:'L’APPLI NINJASCORES',lien:'LIEN SUR MON PROFIL',stats_tous:'LES STATS DE TOUS TES MATCHS',bandeau:'SCORES · STATS · EN DIRECT',sticker:'Scores, stats et avis, en direct',ap:'Télécharger sur',gp:'Disponible sur',heure_inc:'??H??',devine:'DEVINE',mq_titre:'L’ÉQUIPE MYSTÈRE',devine_fin:'DEVINE AVANT LA FIN',mq_lbl:'ÉQUIPE MYSTÈRE',fin1:'TU L’AVAIS',fin2:'TROUVÉE ?',comment:'DIS-LE EN COMMENTAIRE'},D.textes||{}),I0=D.intro?1:0,DV=MQ.devine_ph||(D.ouverture&&D.ouverture.devine_ph)||1;
+const LDC=['pl','liga','bl','l1','top','seriea','ldc','el','ecl','l2'].includes(D.fond),BG=LDC?'#FFFFFF':'#F4F2FA',INK='#14121F',V='#6133E0',VF='#3D1BA8',SOUS='#8A84A3',GRIS='#E4DFF2',GR='#16A34A',RD='#DC2626',NU='#D97706';
+const cl=x=>Math.max(0,Math.min(1,x)),o3=x=>1-Math.pow(1-cl(x),3),bk=(x,c=1.7)=>{x=cl(x);return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const T=i=>i<PH.length?PH[i][0][1]-.06:D.duree,F=i=>PH[i][PH[i].length-1][2];
+const X=document.getElementById('cv').getContext('2d');
+const IM={};const charge=(k,src)=>{const i=new Image();i.src=src;i.style.display='none';document.body.appendChild(i);IM[k]=i};
+for(const m of M)for(const n of[m.dom,m.ext])if(!IM[n])charge(n,`../assets/clubs-hd/${n}.png`);
+charge('icone','../assets/icone-512.png');if(D.stores)charge('goal','../assets/goooall.webp');if(D.intro)for(const [id] of D.intro.joueurs)charge('j'+id,`../assets/joueurs/${id}.png`);if(LDC){charge('ldc','../assets/ligues/'+D.fond+'-logo.png');if(D.fond==='ldc')charge('ballon','../assets/ldc-ballon.png')}/* 08/12 : el / ecl = même habillage blanc, logo Europa League / Conference League */charge('ap','../assets/appstore.png');charge('gp','../assets/googleplay.png');
+// 11/12/2026 (Jules, « comme Zonestat, on voit les joueurs, plus de couleurs ») : D.couleurs = couleur par club,
+// m.joueurs = [id domicile, id extérieur] détourés (assets/joueurs/detoure/, Vision macOS) en tête de chaque match.
+const COL=D.couleurs||{},cc=n=>COL[n]||V;
+for(const m of M)if(m.joueurs)for(const id of m.joueurs)charge('d'+id,`../assets/joueurs/detoure/${id}.png`);
+function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function halo(x,y,r,c,a){if(a<=0||!D.couleurs)return;const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c,.34*a));g.addColorStop(.55,rgba(c,.12*a));g.addColorStop(1,rgba(c,0));X.save();X.fillStyle=g;X.fillRect(x-r,y-r,2*r,2*r);X.restore()}
+const SIL={};function silhouette(id){if(SIL[id])return SIL[id];const i=IM['d'+id];if(!i||!i.naturalWidth)return null;const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=VF;x.fillRect(0,0,c.width,c.height);return SIL[id]=c}
+function joueur(id,cx,by,h,a,sil){const i=sil?silhouette(id):IM['d'+id];if(!i||a<=0)return;const w0=i.naturalWidth||i.width,h0=i.naturalHeight||i.height;if(!w0)return;const k=h/h0;X.save();X.globalAlpha*=a;X.imageSmoothingQuality='high';X.shadowColor='rgba(10,6,40,.45)';X.shadowBlur=28;X.shadowOffsetY=8;X.drawImage(i,cx-w0*k/2,by-h0*k,w0*k,h0*k);X.restore();if(sil){txt('?',cx,by-h*.5,h*.38,'#fff')}}
+// rangée teintée aux couleurs des deux clubs (ouverture, rail)
+function teinte(x,y,w,h,r,c1,c2,a=.2){if(!D.couleurs)return;X.save();X.beginPath();X.roundRect(x,y,w,h,r);X.clip();const g=X.createLinearGradient(x,0,x+w,0);g.addColorStop(0,rgba(c1,a));g.addColorStop(.32,rgba(c1,0));g.addColorStop(.68,rgba(c2,0));g.addColorStop(1,rgba(c2,a));X.fillStyle=g;X.fillRect(x,y,w,h);X.restore()}
+const font=(s,w=700,f='C')=>`${w} ${s}px ${f}`;
+function img(n,cx,cy,s,a=1,rot=0){const i=IM[n];if(!i||!i.naturalWidth||a<=0||s<=1)return;const k=s/Math.max(i.naturalWidth,i.naturalHeight),w=i.naturalWidth*k,h=i.naturalHeight*k;X.save();X.globalAlpha*=a;X.translate(cx,cy);X.rotate(rot);X.imageSmoothingQuality='high';X.shadowColor='rgba(40,20,90,.18)';X.shadowBlur=s*.06;X.shadowOffsetY=s*.025;X.drawImage(i,-w/2,-h/2,w,h);X.restore()}
+function txt(s,x,y,t,c=INK,w=700,f='C',al='center',max=980){X.save();X.font=font(t,w,f);const l=X.measureText(s).width;if(l>max){t*=max/l;X.font=font(t,w,f)}X.fillStyle=c;X.textAlign=al;X.textBaseline='middle';X.fillText(s,x,y);X.restore();return t}
+function rr(x,y,w,h,r,c){X.beginPath();X.roundRect(x,y,w,h,r);X.fillStyle=c;X.fill()}
+function carte(x,y,w,h,r=40){X.save();X.shadowColor=LDC?'rgba(20,18,60,.09)':'rgba(60,30,140,.10)';X.shadowBlur=40;X.shadowOffsetY=14;rr(x,y,w,h,r,'#fff');X.restore();if(LDC){X.save();X.strokeStyle='#E8E4F3';X.lineWidth=2.5;X.beginPath();X.roundRect(x,y,w,h,r);X.stroke();X.restore()}}
+function zoom(cx,cy,k,a,fn){if(a<=0)return;X.save();X.globalAlpha*=cl(a);X.translate(cx,cy);X.scale(k,k);X.translate(-cx,-cy);fn();X.restore()}
+function coche(x,y,r,c,p=1){X.save();X.strokeStyle=c;X.lineWidth=r*.3;X.lineCap='round';X.lineJoin='round';const a=[x-r*.48,y+r*.02],b=[x-r*.12,y+r*.38],d=[x+r*.52,y-r*.36];X.beginPath();X.moveTo(...a);const q=cl(p*2);X.lineTo(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q);if(p>.5){const z=cl((p-.5)*2);X.lineTo(b[0]+(d[0]-b[0])*z,b[1]+(d[1]-b[1])*z)}X.stroke();X.restore()}
+function croix(x,y,r,c){X.save();X.strokeStyle=c;X.lineWidth=r*.28;X.lineCap='round';X.beginPath();X.moveTo(x-r*.38,y-r*.38);X.lineTo(x+r*.38,y+r*.38);X.moveTo(x+r*.38,y-r*.38);X.lineTo(x-r*.38,y+r*.38);X.stroke();X.restore()}
+// l'écusson mystère : un rond violet avec un « ? »
+function mystere(cx,cy,s,a=1,rot=0){if(a<=0)return;X.save();X.globalAlpha*=a;X.translate(cx,cy);X.rotate(rot);X.beginPath();X.arc(0,0,s/2,0,7);X.fillStyle=V;X.fill();X.lineWidth=s*.05;X.strokeStyle='#fff';X.stroke();txt('?',0,s*.04,s*.62,'#fff');X.restore()}
+const revele=t=>t>=T(M[MQ.idx].revele_ph);
+function ecusson(i,cote,cx,cy,s,t,a=1){const m=M[i];if(i===MQ.idx&&!revele(t))mystere(cx,cy,s*.92,a);else img(cote?m.ext:m.dom,cx,cy,s,a)}
+function nom(i,cote,t){const m=M[i];return i===MQ.idx&&!revele(t)?'???':(cote?m.ne:m.nd)}
+// ── en-tête fixe : logo + rangée des 6 matchs ─────────────────────────────
+function logo(a=1,k=1,dy=0){if(D.stores){logoStores(a,k,dy);return}X.save();X.globalAlpha*=a;X.translate(540,96+dy);X.scale(k,k);X.translate(-540,-96);X.font=font(38,700,'S');const LH=118,lw=LDC&&IM.ldc&&IM.ldc.naturalWidth?LH*IM.ldc.naturalWidth/IM.ldc.naturalHeight:0,w=X.measureText('NINJASCORES').width+(lw?lw+62:0),x0=540-(w+58)/2;if(lw){const xs=x0+58+X.measureText('NINJASCORES').width+30;X.fillStyle='#D9D4EA';X.fillRect(xs,62,3,60);X.drawImage(IM.ldc,xs+30,86-LH/2,lw,LH)}X.save();X.beginPath();X.roundRect(x0,72,44,44,11);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,x0,72,44,44);X.restore();txt('NINJASCORES',x0+58,96,38,INK,900,'S','left');X.restore()}
+// 11/12/2026 (Jules) : test SANS CTA parlé : NINJASCORES + logos App Store et Google Play en permanence dans l'en-tête.
+function tuileStore(ic,x,y,s){X.save();X.shadowColor='rgba(40,20,90,.14)';X.shadowBlur=12;X.shadowOffsetY=4;rr(x,y,s,s,s*.26,'#fff');X.restore();X.save();X.strokeStyle='#E4DFF2';X.lineWidth=2;X.beginPath();X.roundRect(x,y,s,s,s*.26);X.stroke();X.restore();const i=IM[ic];if(i&&i.naturalWidth){const g=s*.62,sw=130,sh=175;X.drawImage(i,40,20,sw,sh,x+(s-g*sw/sh)/2,y+(s-g)/2,g*sw/sh,g)}}
+function logoStores(a,k,dy){X.save();X.globalAlpha*=a;X.translate(540,96+dy);X.scale(k,k);X.translate(-540,-96);X.font=font(38,700,'S');const R=LDC&&IM.ldc&&IM.ldc.naturalWidth?IM.ldc.naturalWidth/IM.ldc.naturalHeight:0,LH=R?Math.min(R<1.3?90:104,300/R):104,lw=R?LH*R:0,tw=X.measureText('NINJASCORES').width,S=64,ws=2*S+12,w=58+tw+22+ws+(lw?60+lw:0),x0=540-w/2;
+ X.save();X.beginPath();X.roundRect(x0,72,44,44,11);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,x0,72,44,44);X.restore();txt('NINJASCORES',x0+58,96,38,INK,900,'S','left');
+ const xs=x0+58+tw+22;tuileStore("ap",xs,64,S);tuileStore("gp",xs+S+12,64,S);
+ if(lw){const xl=xs+ws+28;X.fillStyle='#D9D4EA';X.fillRect(xl,64,3,60);X.drawImage(IM.ldc,xl+30,96-LH/2,lw,LH)}X.restore()}
+function rail(t,cour,a=1){if(a<=0)return;X.save();X.globalAlpha*=a;const w=152,g=16,x0=540-(6*w+5*g)/2,y=150,h=88;
+ M.forEach((m,k)=>{const x=x0+k*(w+g),on=k===cour,fait=t>=T(m.avis_ph)+.6&&k!==cour||(k===cour&&t>=T(m.avis_ph)+.6);zoom(x+w/2,y+h/2,on?1.07:1,1,()=>{
+  const mq=k===MQ.idx&&!revele(t);rr(x,y,w,h,22,mq?V:LDC?'#F3F1F9':'#fff');if(!mq)teinte(x,y,w,h,22,cc(m.dom),cc(m.ext),.3);if(on){X.save();X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(x,y,w,h,22);X.stroke();X.restore()}
+  if(mq){txt('?',x+w/2,y+h/2+3,62,'#fff')}else{img(m.dom,x+40,y+h/2,50,k<cour||on||cour<0?1:.55);img(m.ext,x+w-40,y+h/2,50,k<cour||on||cour<0?1:.55)}
+  if(fait){rr(x+w-30,y-12,40,40,20,m.piege?SOUS:m.cache?'#FFD23F':V);if(m.cache){cadenas(x+w-10,y+10,.24,INK,'#FFD23F')}else if(m.piege){X.save();X.strokeStyle='#fff';X.lineWidth=5;X.lineCap='round';X.beginPath();X.moveTo(x+w-19,y+8);X.lineTo(x+w+1,y+8);X.stroke();X.restore()}else coche(x+w-10,y+8,18,'#fff')}})});X.restore()}
+// ── ouverture ───────────────────────────────────────────────────────────
+function ronds(n,sur,cx,cy,r,gap,p,rouge){for(let k=0;k<sur;k++){const x=cx+(k-(sur-1)/2)*gap,e=o3((p*sur-k)/1.2+.15),lit=k<n&&p*sur>k+.4,f=lit?cl((p*sur-k-.4)*2.5):0;
+ zoom(x,cy,.6+.4*bk(e),e,()=>{X.beginPath();X.arc(x,cy,r,0,7);X.fillStyle=rouge?'#FBE3E3':GRIS;X.fill();if(rouge&&p*sur>k+.4){croix(x,cy,r,RD)}if(f>0){X.save();X.beginPath();X.arc(x,cy,r*(.5+.5*o3(f)),0,7);X.fillStyle=V;X.fill();X.restore();coche(x,cy,r*.9,'#fff',f)}})}}
+function ouverture(t){const p=t-(I0?T(I0)+.18:0);if(p<0)return;
+ zoom(540,250,bk(p/.35,2),p/.12,()=>{txt(TX.devine,540,232,118,INK);});
+ zoom(540,345,bk((p-.15)/.35,2),(p-.15)/.12,()=>{X.save();X.translate(540,345);X.rotate(-.025);rr(-300,-52,600,104,26,V);txt(TX.mq_titre,0,4,64,'#fff',700,'C','center',560);X.restore()});
+ for(let k=0;k<6;k++){const m=M[k],y=440+k*104,e=(p-.35-k*.09)/.32,mq=k===MQ.idx;if(e<=0)continue;X.save();X.translate(1080*(1-o3(e)),0);
+  if(mq){rr(90,y,900,90,24,INK)}else{carte(90,y,900,90,24);teinte(90,y,900,90,24,cc(m.dom),cc(m.ext),.24)}
+  txt(m.h,170,y+47,38,mq?'#fff':V,900,'S');
+  if(mq){mystere(285,y+45,60);mystere(905,y+45,60);txt('?',470,y+48,52,'#fff');txt('–',540,y+46,44,'#fff');txt('?',610,y+48,52,'#fff')}
+  else{img(m.dom,285,y+45,58);img(m.ext,905,y+45,58);txt(m.nd,505,y+48,40,INK,900,'S','right',190);txt('–',540,y+46,40,SOUS,900,'S');txt(m.ne,575,y+48,40,INK,900,'S','left',190)}
+  X.restore()}
+ // la carte de l'énigme : ses 10 derniers matchs, tous à 3 buts ou plus
+ const w0=PH[I0].find(w=>w[0].toLowerCase().replace(/[^a-zàâçéèêëîïôûù]/g,'')===(MQ.mot||'dix')),t0=w0?w0[1]:1.5,pe=t-t0+.3;
+ if(pe>0){zoom(540,1270,bk(pe/.4,1.4),pe/.15,()=>{carte(90,1080,900,380,40);X.save();X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(90,1080,900,380,40);X.stroke();X.restore();
+  txt(MQ.carte_txt||'SES 10 DERNIERS MATCHS',540,1140,34,SOUS,900,'S');ronds(MQ.n,MQ.sur,540,1235,32,82,cl((t-t0)/Math.max(1,F(I0)-t0-.2)),false);
+  const q=cl((pe-.25)/.4);zoom(540,1370,bk(q,2),q*3,()=>{txt(MQ.stat,540,1360,70,INK,700,'C','center',620)})})}
+ const d=t-T(MQ.devine_ph||1)+0;if(t>=T(DV)){const z=t-T(DV);zoom(540,1080,bk(z/.3,2.6),z/.08,()=>{X.save();X.translate(540,1080);X.rotate(-.05+.012*Math.sin(z*10)*Math.max(0,1-z));rr(-330,-58,660,116,30,'#FFD23F');X.strokeStyle=INK;X.lineWidth=6;X.beginPath();X.roundRect(-330,-58,660,116,30);X.stroke();txt(TX.devine_fin,0,4,62,INK,700,'C','center',600);X.restore()})}
+}
+// ── 10/12/2026 : écran « ON ANALYSE … » (Zonestat), têtes de joueurs = accroche visuelle ──
+function tete(id,club,cx,cy,d,e,rot){if(e<=0)return;const i=IM['j'+id];zoom(cx,cy,bk(e,2.2),e*3,()=>{X.save();X.translate(cx,cy);X.rotate(rot);
+ X.save();X.shadowColor='rgba(40,20,90,.28)';X.shadowBlur=34;X.shadowOffsetY=14;X.beginPath();X.arc(0,0,d/2+9,0,7);X.fillStyle='#fff';X.fill();X.restore();
+ X.beginPath();X.arc(0,0,d/2+9,0,7);X.fillStyle=cc(club);X.fill();X.beginPath();X.arc(0,0,d/2,0,7);X.fillStyle=D.couleurs?rgba(cc(club),.16):'#F3F1F9';X.fill();X.beginPath();X.arc(0,0,d/2,0,7);X.fillStyle=D.couleurs?'rgba(255,255,255,.75)':'rgba(0,0,0,0)';X.fill();
+ if(i&&i.naturalWidth){X.save();X.beginPath();X.arc(0,0,d/2,0,7);X.clip();X.imageSmoothingQuality='high';X.drawImage(i,-d/2,-d/2+d*.04,d,d);X.restore()}
+ const b=IM[club];if(b&&b.naturalWidth){X.save();X.beginPath();X.arc(0,d*.5,d*.17,0,7);X.fillStyle='#fff';X.fill();X.restore();img(club,0,d*.5,d*.25)}X.restore()})}
+function intro(t){const p=t+.6,I=D.intro,pj=t+.2;
+ zoom(540,470,bk(p/.3,2.4),p/.08,()=>{X.font=font(50,900,'S');const w=X.measureText(I.jour).width+80;rr(540-w/2,428,w,84,42,V);txt(I.jour,540,472,50,'#fff',900,'S')});
+ zoom(540,610,bk((p-.06)/.3,2.2),(p-.06)/.08,()=>txt(I.t1,540,610,124,INK,700,'C','center',900));
+ zoom(540,752,bk((p-.14)/.3,2.2),(p-.14)/.08,()=>txt(I.t2,540,752,146,V,700,'C','center',900));
+ zoom(540,880,bk((p-.22)/.3,2.2),(p-.22)/.08,()=>txt(I.t3,540,880,84,INK,700,'C','center',900));
+ const J=I.joueurs,n=J.length,d=n>4?214:250;
+ J.forEach(([id,club],k)=>{const x=540+(k-(n-1)/2)*(d*.86),y=1160+(k%2?64:-6)+3*Math.sin(t*2+k),e=(pj-k*.07)/.3;tete(id,club,x,y,d,e,(k-(n-1)/2)*.05)});
+ // les 12 écussons du jour, en frise sous les têtes
+ M.forEach((m,k)=>{const e=(pj-.3-k*.04)/.3,x=540+(k-2.5)*168;if(e<=0)return;zoom(x,1460,bk(e,2),e*3,()=>{carte(x-76,1415,152,90,24);if(k===MQ.idx){mystere(x-32,1460,52);mystere(x+32,1460,52)}else{img(m.dom,x-34,1460,54);img(m.ext,x+34,1460,54)}})})}
+// ── un match ────────────────────────────────────────────────────────────
+// 04/12/2026 : sous-titres en MAJUSCULES (Jules) ; 5 styles à comparer, choisis par D.sous (a à e).
+function lignes(W,s,max){X.font=font(s,700);const L=[[]];let lw=0;const sp=X.measureText(' ').width+s*.16;for(const w of W){const ww=X.measureText(w.m).width;if(lw+ww>max&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push({...w,ww});lw+=ww+sp}return L}
+function karaoke(ph,t,y0,a=1){if(a<=0)return;const st=D.sous||'a';const W=PH[ph].map(w=>({m:w[0].toUpperCase(),t:w[1]}));
+ let cur=-1;W.forEach((w,k)=>{if(t>=w.t-.05)cur=k});
+ X.save();X.globalAlpha*=a;X.textBaseline='middle';X.textAlign='left';X.letterSpacing=st==='d'?'2px':'0.5px';
+ if(st==='e'){ // par groupes de 2-3 mots, très gros
+  const G=[];let g=[];W.forEach((w,k)=>{w.k=k;g.push(w);if(g.length===3||/[,.!?]$/.test(w.m)||(g.length===2&&W[k+1]&&W[k+1].m.length>8)){G.push(g);g=[]}});if(g.length)G.push(g);
+  const gg=G.find(g=>g.some(w=>w.k===Math.max(0,cur)))||G[0];let s=104;let L=lignes(gg,s,940);while(L.length>2&&s>60){s-=6;L=lignes(gg,s,940)}
+  const z=t-gg[0].t,k=bk(z/.22,2.2);X.translate(540,y0);X.scale(k,k);X.translate(-540,-y0);X.font=font(s,700);const sp=X.measureText(' ').width+s*.16,lh=s*1.05,y1=y0-(L.length-1)*lh/2;
+  L.forEach((l,r)=>{const tot=l.reduce((q,w)=>q+w.ww+sp,0)-sp;let x=540-tot/2;for(const w of l){X.fillStyle=w.k===cur?V:INK;X.fillText(w.m,x,y1+r*lh+2);x+=w.ww+sp}});X.restore();return}
+ let s=st==='d'?66:st==='c'?54:60;let L=lignes(W,s,st==='c'?860:930);while(L.length>3&&s>38){s-=3;L=lignes(W,s,st==='c'?860:930)}
+ X.font=font(s,700);const sp=X.measureText(' ').width+s*.16,lh=s*(st==='c'?1.42:1.2),y1=y0-(L.length-1)*lh/2;let n=0;
+ L.forEach((l,r)=>{const tot=l.reduce((q,w)=>q+w.ww+sp,0)-sp;let x=540-tot/2;const y=y1+r*lh;
+  if(st==='c'){const vu=l.some(w=>t>=w.t-.05);if(vu){rr(540-tot/2-24,y-lh/2+4,tot+48,lh-8,16,V)}}
+  for(const w of l){const k=n++,dit=t>=w.t-.05,act=k===cur;const pop=act?1+.12*Math.max(0,1-(t-w.t)/.18):1;
+   X.save();X.translate(x+w.ww/2,y);X.scale(pop,pop);X.translate(-x-w.ww/2,-y);
+   if(st==='a'){if(dit){X.fillStyle=act?V:INK;X.fillText(w.m,x,y+2)}}
+   else if(st==='b'){if(act){rr(x-12,y-s*.62,w.ww+24,s*1.2,14,V);X.fillStyle='#fff'}else X.fillStyle=dit?INK:'#C8C1DE';X.fillText(w.m,x,y+2)}
+   else if(st==='c'){if(dit||l.some(v=>t>=v.t-.05)){X.fillStyle=dit?'#fff':'rgba(255,255,255,.42)';X.fillText(w.m,x,y+2)}}
+   else if(st==='d'){if(dit){X.lineJoin='round';X.lineWidth=s*.2;X.strokeStyle=INK;X.strokeText(w.m,x,y+2);X.fillStyle=act?'#FFD23F':'#fff';X.fillText(w.m,x,y+2)}}
+   X.restore();x+=w.ww+sp}});X.restore()}
+function bandeau(i,t,y,u){const m=M[i];if(!m.joueurs||u>=1)return;const e=cl((t-T(m.debut))/.45),hb=1-u,bh=330*hb,mq=i===MQ.idx&&!revele(t),c1=mq?V:cc(m.dom),c2=mq?VF:cc(m.ext);if(bh<4)return;
+ X.save();X.beginPath();X.roundRect(90,y+40-bh,900,bh+10,[40,40,0,0]);X.clip();const g=X.createLinearGradient(90,0,990,0);g.addColorStop(0,c1);g.addColorStop(.5,'#14121F');g.addColorStop(1,c2);X.fillStyle=g;X.fillRect(90,y+40-bh,900,bh+10);
+ X.globalAlpha=.10;for(let k=-6;k<14;k++){X.fillStyle='#fff';X.beginPath();X.moveTo(90+k*90,y+50);X.lineTo(150+k*90,y+50);X.lineTo(150+k*90+bh*.5,y+40-bh);X.lineTo(90+k*90+bh*.5,y+40-bh);X.fill()}X.globalAlpha=1;
+ const dy=(1-o3(e))*90;joueur(m.joueurs[0],285,y+44+dy,330*hb,e*hb,mq);joueur(m.joueurs[1],795,y+44+dy+(1-o3(cl(e*1.3-.2)))*40,330*hb,cl(e*1.3-.2)*hb,mq);X.restore()}
+function entete(i,t,y,k,u=1){const m=M[i];zoom(540,y+125,k,1,()=>{bandeau(i,t,y,u);carte(90,y,900,250,40);
+ txt(m.comp.toUpperCase(),540,y+40,26,SOUS,900,'S');ecusson(i,0,245,y+118,140,t);ecusson(i,1,835,y+118,140,t);
+ txt(nom(i,0,t),245,y+218,34,INK,900,'S','center',280);txt(nom(i,1,t),835,y+218,34,INK,900,'S','center',280);
+ const hp=m.heure_ph?t-T(m.heure_ph):9;if(hp>0)zoom(540,y+130,bk(hp/.35,2.2),hp/.1,()=>{rr(420,y+86,240,92,28,V);txt(m.h.replace(':',TX.hsep||'H'),540,y+134,56,'#fff')});else{rr(420,y+86,240,92,28,GRIS);txt(TX.heure_inc,540,y+134,52,SOUS)}})}
+function blocCompte(i,b,t,y){const m=M[i],c=b.cote,pr=t-T(b.rev),cache=b.cache&&!revele(t);carte(90,y,900,420,40);
+ if(cache)mystere(170,y+70,72);else img(c?m.ext:m.dom,170,y+70,76);
+ txt(cache?TX.mq_lbl:(c?m.ne:m.nd),228,y+56,40,INK,900,'S','left',560);txt(b.sous,228,y+96,26,SOUS,900,'S','left',560);
+ const cy=y+212;
+ if(pr<0){const z=t-T(b.ph);zoom(540,cy,bk(z/.4,2)*(1+.05*Math.sin(t*7)),z/.1,()=>{X.beginPath();X.arc(540,cy,82,0,7);X.fillStyle=V;X.fill();txt('?',540,cy+6,112,'#fff')})}
+ else{const q=cl(pr/.75),v=Math.round(q*b.n),pul=1+.12*Math.max(0,1-Math.abs(pr-.8)/.25);zoom(540,cy,pul,1,()=>{X.save();X.textBaseline='middle';X.font=font(150);const a=`${b.rouge?b.n:v}`,z=`/${b.sur}`;const wa=X.measureText(a).width;X.font=font(80);const wz=X.measureText(z).width;const x=540-(wa+wz)/2;X.textAlign='left';X.fillStyle=b.rouge?RD:INK;X.font=font(150);X.fillText(a,x,cy+4);X.fillStyle=SOUS;X.font=font(80);X.fillText(z,x+wa,cy+30);X.restore()})}
+ ronds(b.n,b.sur,540,y+332,b.sur>6?30:38,b.sur>6?78:96,pr>0?cl(pr/.75):0,b.rouge&&pr>0);
+ zoom(540,y+392,1,pr/.3,()=>txt(b.leg,540,y+392,30,SOUS,900,'S','center',800))}
+const COUL={V:GR,N:NU,D:RD};
+function blocForme(i,blocs,t,y){const m=M[i],h=blocs.length>1?420:300;carte(90,y,900,h,40);
+ blocs.forEach((b,j)=>{const c=b.cote,yy=y+40+j*190,p=t-T(b.ph),cache=b.cache&&!revele(t);if(p<0)return;
+  zoom(540,yy+70,1,p/.15,()=>{if(cache)mystere(165,yy+30,60);else img(c?m.ext:m.dom,165,yy+30,62);txt(cache?TX.mq_lbl:(c?m.ne:m.nd),215,yy+30,38,INK,900,'S','left',420);
+   const qv=cl((p-.3)/.9),nv=b.cases.split('').filter((x,k)=>x==='V'&&k<Math.floor(qv*10+.3)).length;
+   zoom(890,yy+30,1+.15*Math.max(0,1-Math.abs(p-1.3)/.25),cl((p-.3)/.2),()=>{rr(760,yy+2,192,58,18,'#EFEAFB');txt(`${nv} V / 10`,856,yy+32,36,V,700,'C','center',170)});
+   for(let k=0;k<10;k++){const x=118+k*86,e=(p-.2-k*.07)/.25;if(e<=0)continue;const lettre=b.cases[k],v=lettre==='V';zoom(x+38,yy+118,bk(e)*(v&&p>1.3?1+.08*Math.sin(cl((p-1.3)/.4)*Math.PI):1),e*3*(v||p<1.3?1:1-.55*cl((p-1.3)/.3)),()=>{rr(x,yy+86,76,64,14,COUL[lettre]);txt((TX.lettres||{})[lettre]||lettre,x+38,yy+120,38,'#fff',900,'S')})}})});
+ if(blocs.length===1&&blocs[0].cache){} }
+// 04/12/2026 (Jules) : LE MATCH CACHÉ vers 10-15 s = le CTA. La stat est donnée, l'avis est dans l'appli.
+function cadenas(x,y,k,c,fond){X.save();X.translate(x,y);X.scale(k,k);X.strokeStyle=c;X.lineWidth=13;X.beginPath();X.arc(0,-26,26,Math.PI,0);X.lineTo(26,0);X.moveTo(-26,-26);X.lineTo(-26,0);X.stroke();rr(-46,-6,92,76,16,c);X.fillStyle=fond;X.beginPath();X.arc(0,24,10,0,7);X.fill();X.fillRect(-4,28,8,22);X.restore()}
+function avisCache(i,t,y){const m=M[i],p=t-T(m.avis_ph),l=t-T(m.lien_ph);
+ zoom(540,y+80,bk(p/.35,1.8)*(1+.02*Math.sin(Math.max(0,p-.4)*9)*Math.max(0,1-(p-.4)/1.2)),p/.1,()=>{rr(90,y,900,160,36,V);txt(TX.avis,140,y+44,26,'rgba(255,255,255,.72)',900,'S','left');
+  X.save();X.beginPath();X.rect(130,y+70,560,64);X.clip();X.filter='blur(14px)';txt(m.avis_flou||m.avis||'Au moins 1 but avant la pause',140,y+102,46,'#fff',700,'C','left',540);X.restore();
+  X.beginPath();X.arc(905,y+80,52,0,7);X.fillStyle='#fff';X.fill();cadenas(905,y+86,.78,V,'#fff')});
+ // la carte de l'appli remplace la stat (déjà vue) : icône, nom, stores, et « LIEN SUR MON PROFIL » à la 2e phrase
+ const q=t-T(m.avis_ph)-.55;if(q<=0)return;const yc=830;
+ zoom(540,yc+210,bk(q/.4,1.5),q/.12,()=>{carte(90,yc,900,420,40);X.save();X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(90,yc,900,420,40);X.stroke();X.restore();
+  X.save();X.beginPath();X.roundRect(140,yc+40,130,130,32);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,140,yc+40,130,130);X.restore();
+  txt(TX.gratuit1,300,yc+82,52,INK,700,'C','left',640);txt(TX.gratuit2,300,yc+140,52,V,700,'C','left',640);
+  X.save();X.translate(540,yc+270);X.scale(.94,.94);X.translate(-540,-(yc+270));store(130,yc+210,'ap',TX.ap,'App Store');store(550,yc+210,'gp',TX.gp,'Google Play');X.restore()});
+ if(l>0)zoom(540,yc+420,bk(l/.35,2.4)*(1+.025*Math.sin(t*8)),l/.08,()=>{rr(190,yc+360,700,116,58,'#FFD23F');X.save();X.strokeStyle=INK;X.lineWidth=5;X.beginPath();X.roundRect(190,yc+360,700,116,58);X.stroke();X.restore();txt(TX.lien,540,yc+421,58,INK,700,'C','center',640)})}
+function avis(i,t,y){const m=M[i],p=t-T(m.avis_ph);if(p<0)return;if(m.cache){avisCache(i,t,y);return}
+ if(m.piege){zoom(540,y+80,bk(p/.35,2),p/.1,()=>{carte(90,y,900,160,36);txt(TX.serre,540,y+80,64,SOUS)});
+  const z=t-T(m.avis_ph+1);if(z>0)zoom(540,y-150,bk(z/.3,3),z/.08,()=>{X.save();X.translate(540,y-150);X.rotate(-.09+.02*Math.sin(z*14)*Math.max(0,1-z*1.5));X.beginPath();X.roundRect(-330,-82,660,164,30);X.fillStyle='#fff';X.fill();X.strokeStyle=RD;X.lineWidth=12;X.stroke();txt(TX.pas_avis,0,6,104,RD,700,'C','center',600);X.restore()});return}
+ zoom(540,y+80,bk(p/.35,1.8),p/.1,()=>{rr(90,y,900,160,36,V);txt(TX.avis,140,y+44,26,'rgba(255,255,255,.72)',900,'S','left');txt(m.avis,140,y+102,m.avis.length>24?46:54,'#fff',700,'C','left',700);
+  X.beginPath();X.arc(905,y+80,46,0,7);X.fillStyle='#fff';X.fill();coche(905,y+80,46,V,cl((p-.25)/.35))})}
+// 11/12/2026 (Jules : « plus présents, comme sur les CTA ») : carte appli + boutons App Store / Google Play
+// sous l'en-tête pendant l'annonce de chaque match (zone vide), sans rien dire à la voix.
+// 11/12/2026 (Jules : « CTA moche, je veux un CTA animé comme le tennis, un GOOOALLL qui se met et se retire, on voit NINJASCORES »)
+// 3 styles à choisir (D.cta_style) : 'goal' | 'bandeau' | 'sticker'. z = secondes depuis l'apparition (0 → 3,25).
+const sm=x=>{x=cl(x);return x*x*(3-2*x)};
+function nomNS(x,y,t,c,al='left'){return txt('NINJASCORES',x,y,t,c,900,'S',al)}
+function icone(x,y,s,r){X.save();X.beginPath();X.roundRect(x,y,s,s,r);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,x,y,s,s);X.restore()}
+function goalImg(cx,cy,w,a,rot){const i=IM.goal;if(!i||!i.naturalWidth||a<=0)return;const h=w*597/800;X.save();X.globalAlpha*=cl(a);X.translate(cx,cy);X.rotate(rot);X.drawImage(i,-w/2,-h*0.3,w,h);X.restore()}
+function popStores(t,y,a,z){const S=D.cta_style||'goal';
+ if(S==='goal'){const cy=y+85;
+  // 1) GOOOALLL claque (0 → 0,45), tremble, puis s'envole (0,9 → 1,25)
+  const g1=bk(z/.45,2.2),gOut=sm((z-.9)/.35);const sh=z>.45&&z<.9?Math.sin(z*70)*6*(1-(z-.45)/.45):0;
+  if(z<1.3)goalImg(540+sh,cy-40+gOut*30,900*g1*(1-.8*gOut),1-gOut*gOut,-.06+gOut*.06);
+  // éclair blanc à l'impact
+  if(z>.3&&z<.6){X.save();X.globalAlpha=.55*(1-(z-.3)/.3);X.fillStyle='#fff';X.beginPath();X.arc(540,cy,140+600*(z-.3),0,7);X.lineWidth=14;X.strokeStyle='#B9A6FF';X.stroke();X.restore()}
+  // 2) pilule violette qui s'ouvre (0,95 → 1,35) et se referme (2,8 → 3,2)
+  const o=sm((z-.95)/.4)*(1-sm((z-2.8)/.4));if(o<=0)return;const W=120+700*o,H=150,x=540-W/2;
+  X.save();X.shadowColor='rgba(61,27,168,.45)';X.shadowBlur=40;X.shadowOffsetY=14;const gr=X.createLinearGradient(x,0,x+W,0);gr.addColorStop(0,'#3D1BA8');gr.addColorStop(1,'#6133E0');X.beginPath();X.roundRect(x,cy-H/2,W,H,75);X.fillStyle=gr;X.fill();X.restore();
+  X.save();X.beginPath();X.roundRect(x,cy-H/2,W,H,75);X.clip();
+  icone(x+22,cy-53,106,30);const ta=cl((o-.8)/.2);X.globalAlpha=ta;nomNS(x+150,cy-22,58,'#fff');
+  txt(TX.pronos_q,x+152,cy+34,32,'#2EE6A6',900,'S','left');
+  if(IM.ap.naturalWidth){tuileStore('ap',x+W-196,cy-41,82);tuileStore('gp',x+W-102,cy-41,82)}
+  // reflet qui balaie
+  const sx=x-200+(W+400)*cl((z-1.4)/.7);const sg=X.createLinearGradient(sx-90,0,sx+90,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.28)');sg.addColorStop(1,'rgba(255,255,255,0)');X.globalAlpha=1;X.fillStyle=sg;X.fillRect(x,cy-H/2,W,H);X.restore();return}
+ if(S==='bandeau'){// bas d'écran façon kit tennis : carte sombre qui glisse, liseré vert, barre de progression
+  const inn=sm(z/.42),out=sm((z-2.85)/.4),x=-900+1020*inn+1000*out,W=840,H=190,yy=y;
+  X.save();X.shadowColor='rgba(20,10,60,.45)';X.shadowBlur=44;X.shadowOffsetY=16;const gr=X.createLinearGradient(x,yy,x+W,yy+H);gr.addColorStop(0,'#1B1240');gr.addColorStop(1,'#2E1C70');X.beginPath();X.roundRect(x,yy,W,H,26);X.fillStyle=gr;X.fill();X.restore();
+  X.save();X.beginPath();X.roundRect(x,yy,W,H,26);X.clip();rr(x,yy,10,H,0,'#2EE6A6');
+  rr(x,yy+H-8,W*cl((z-.42)/2.4),8,0,'#2EE6A6');
+  icone(x+40,yy+40,110,30);nomNS(x+172,yy+72,60,'#fff');
+  X.font=font(26,900,'S');const lab=TX.bandeau,lw=X.measureText(lab).width+36;rr(x+174,yy+112,lw,46,10,'#6133E0');txt(lab,x+174+lw/2,yy+136,26,'#fff',900,'S');
+  if(IM.ap.naturalWidth){tuileStore('ap',x+W-118,yy+22,80);tuileStore('gp',x+W-118,yy+108,80)}
+  X.restore();return}
+ // 'sticker' : carte blanche qui monte, GOOOALLL tamponné dessus, puis tout redescend
+ const up=bk(z/.45,1.6),dn=sm((z-2.85)/.4),yy=y+30+(1-up)*420+dn*520,W=880,H=200,x=100,al=cl(z/.15)*(1-dn);
+ if(al<=0)return;X.save();X.globalAlpha=al;carte(x,yy,W,H,44);X.save();X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(x,yy,W,H,44);X.stroke();X.restore();
+ icone(x+36,yy+40,120,32);nomNS(x+184,yy+78,64,V);txt(TX.sticker,x+186,yy+136,28,SOUS,700,'S','left');
+ if(IM.ap.naturalWidth){tuileStore('ap',x+W-212,yy+60,84);tuileStore('gp',x+W-112,yy+60,84)}X.restore();
+ const st=bk((z-.5)/.3,2.4)*(1-dn);if(st>0)goalImg(x+W-210,yy-30,420*st,al,-.12)}
+function carteStores(t,y,a){if(a<=0)return;zoom(540,y+165,bk(a,1.5),a*2.5,()=>{carte(90,y,900,330,40);X.save();X.strokeStyle=V;X.lineWidth=5;X.beginPath();X.roundRect(90,y,900,330,40);X.stroke();X.restore();
+ X.save();X.beginPath();X.roundRect(140,y+36,112,112,28);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,140,y+36,112,112);X.restore();
+ txt(TX.stats1,280,y+70,48,INK,700,'C','left',660);txt(TX.stats2,280,y+122,48,V,700,'C','left',660);
+ X.save();X.translate(540,y+250);X.scale(.94,.94);X.translate(-540,-(y+250));store(130,y+188,'ap',TX.ap,'App Store');store(550,y+188,'gp',TX.gp,'Google Play');X.restore()})}
+function match(i,t){const m=M[i],p=t-T(m.debut),b0=m.blocs[0],u=io((t-T(b0.ph)+.3)/.5);
+ const yH=760+(285-760)*u,kH=1.22-.22*u;
+ {const mq=i===MQ.idx&&!revele(t),ah=cl(p/.5);halo(120,yH+160,620,mq?V:cc(m.dom),ah);halo(960,yH+160,620,mq?V:cc(m.ext),ah);halo(140,1500,560,mq?V:cc(m.dom),ah*.7);halo(940,1500,560,mq?V:cc(m.ext),ah*.7)}
+ // quelle phrase sous-titrer : la question en cours (jamais l'annonce du match ni l'avis)
+ let bc=null;for(const b of m.blocs)if(t>=T(b.ph))bc=b;
+ const fb=m.blocs.filter(b=>b.t==='forme'&&t>=T(b.ph)),ycarte=830;
+ if(bc){let kar=bc.ph;for(let k=m.blocs[0].ph;k<=(m.lien_ph||m.avis_ph);k++)if(t>=T(k))kar=k;const z=t-T(kar),apres=t>=T(m.avis_ph);karaoke(kar,t,660,cl(z/.2)*(apres?1-cl((t-T(m.avis_ph))/.3)*.0:1));
+  const z2=t-T(bc.ph),sl=1-o3(z2/.4);X.save();X.translate(0,240*sl);X.globalAlpha=cl(z2/.25);
+  if(m.cache&&t>T(m.avis_ph)+.55)X.globalAlpha*=1-cl((t-T(m.avis_ph)-.55)/.2);if(bc.t==='forme')blocForme(i,fb,t,ycarte);else blocCompte(i,bc,t,ycarte);X.restore()}
+ avis(i,t,m.piege?1300:1290);
+ entete(i,t,yH,kH,u);
+ // 11/12 (Jules) : « ça pop de temps en temps pendant 3 s » : carte compacte sous la stat, sur les matchs listés dans D.stores_pop
+ if(D.stores&&(D.stores_pop||[]).includes(i)){const z=t-T(m.debut)-(D.cta_style?1.4:.3);if(z>0&&z<3.3){const e=z<3?bk(z/.35,1.8):1-o3((z-3)/.25);if(D.cta_style)popStores(t,1330,1,z);else popStores(t,1288,cl(e),z)}}
+ if(m.revele_ph)revelation(i,t)}
+function revelation(i,t){const m=M[i],z=t-T(m.revele_ph),fin=T(m.revele_ph+1)+.1-T(m.revele_ph);if(z<0||z>fin+.45)return;const sortie=z>fin?o3((z-fin)/.45):0;
+ X.save();X.globalAlpha=1-sortie;const r=1500*o3(z/.45);X.beginPath();X.arc(540,900,r,0,7);X.fillStyle=V;X.fill();
+ for(let k=0;k<14;k++){const a=k/14*Math.PI*2+z*.4,l=o3((z-.15)/.6);X.save();X.strokeStyle='rgba(255,255,255,.14)';X.lineWidth=26;X.beginPath();X.moveTo(540+Math.cos(a)*220,900+Math.sin(a)*220);X.lineTo(540+Math.cos(a)*(220+900*l),900+Math.sin(a)*(220+900*l));X.stroke();X.restore()}
+ const f=cl((z-.12)/.35);X.save();X.translate(540,900);X.scale(Math.max(.02,Math.abs(Math.cos(Math.PI*(1-f)))),1);X.translate(-540,-900);if(f<.5)mystere(540,900,420*bk(z/.3,1.4));else img(MQ.cote?m.ext:m.dom,540,900,520*bk((z-.2)/.4,1.6));X.restore();
+ zoom(540,1330,bk((z-.3)/.35,2.2),(z-.3)/.1,()=>{txt(MQ.revele_txt||'C’EST LE BARÇA !',540,1330,110,'#fff',700,'C','center',940)});X.restore()}
+function indice(t){const p=t-T(MQ.indice_ph),q=t-T(MQ.indice_ph+1);
+ zoom(540,720,bk(p/.4,1.6),p/.12,()=>mystere(540,720,330,1,.06*Math.sin(t*3)));
+ zoom(540,960,bk((p-.15)/.35,2),(p-.15)/.1,()=>txt(TX.mq_lbl,540,960,92,INK));
+ zoom(540,1100,1,(p-.3)/.2,()=>{txt(MQ.stat+' · '+MQ.n+'/'+MQ.sur,540,1060,40,SOUS,900,'S');ronds(MQ.n,MQ.sur,540,1140,26,66,1,false)});
+ if(q>0)zoom(540,1300,bk(q/.35,2.4),q/.1,()=>{X.save();X.translate(540,1300);X.rotate(-.04);rr(-340,-60,680,120,30,INK);txt(MQ.indice_txt||TX.plus_tard,0,4,60,'#fff',700,'C','center',620);X.restore()})}
+function fin0(t){const p=t-T(MQ.fin_ph),q=t-T(MQ.fin_ph+1),b=M[MQ.idx];
+ zoom(540,560,bk(p/.35,2),p/.1,()=>txt(TX.fin1,540,560,128,INK));zoom(540,700,bk((p-.12)/.35,2),(p-.12)/.1,()=>txt(TX.fin2,540,700,128,V));
+ zoom(540,1000,bk((p-.25)/.45,1.5),(p-.25)/.12,()=>{img(MQ.cote?b.ext:b.dom,540,1000,300,1,.04*Math.sin(t*2.5));});
+ if(q>0)zoom(540,1310,bk(q/.35,2.4)*(1+.02*Math.sin(t*7)),q/.08,()=>{rr(150,1245,780,130,65,V);X.save();X.translate(240,1310);X.fillStyle='#fff';X.beginPath();X.roundRect(-34,-28,68,50,14);X.fill();X.beginPath();X.moveTo(-12,20);X.lineTo(-22,38);X.lineTo(4,20);X.fill();X.fillStyle=V;for(let k=-1;k<=1;k++){X.beginPath();X.arc(k*16,-3,5,0,7);X.fill()}X.restore();txt(TX.comment,580,1314,52,'#fff',700,'C','center',560)})}
+function store(x,y,ic,a,b){carte(x,y,400,120,28);if(IM[ic].naturalWidth)X.drawImage(IM[ic],40,20,170,195,x+26,y+26,60,68);txt(a,x+108,y+40,24,'#5a5670',700,'S','left');txt(b,x+108,y+80,44,INK,900,'S','left')}
+// 04/12/2026 (Jules) : CTA final « télécharge l'appli » après l'appel aux commentaires.
+function fin(t){const c=D.cta_ph?t-T(D.cta_ph):-1;if(c<0){fin0(t);return}
+ const o=o3(c/.4);if(o<1){X.save();X.globalAlpha=1-o;X.translate(0,-260*o);fin0(t);X.restore()}
+ X.save();X.globalAlpha=cl(c/.3);
+ zoom(540,520,bk(c/.4,1.8),1,()=>{X.save();X.shadowColor='rgba(60,30,140,.25)';X.shadowBlur=40;X.shadowOffsetY=16;X.beginPath();X.roundRect(430,410,220,220,52);X.fillStyle='#fff';X.fill();X.restore();X.save();X.beginPath();X.roundRect(430,410,220,220,52);X.clip();if(IM.icone.naturalWidth)X.drawImage(IM.icone,430,410,220,220);X.restore()});
+ zoom(540,720,bk((c-.15)/.35,2),(c-.15)/.1,()=>txt('NINJASCORES',540,720,104,INK));
+ zoom(540,820,1,(c-.3)/.2,()=>txt(TX.stats_tous,540,820,40,V,900,'S'));
+ zoom(540,960,bk((c-.45)/.35),(c-.45)/.1,()=>{store(130,900,'ap',TX.ap,'App Store');store(550,900,'gp',TX.gp,'Google Play')});
+ const l=D.cta_ph?t-T(D.cta_ph+1):-1;if(l>0)zoom(540,1150,bk(l/.35,2.4)*(1+.02*Math.sin(t*8)),l/.08,()=>{rr(150,1085,780,130,65,V);txt(TX.lien,540,1152,64,'#fff',700,'C','center',700)});
+ X.restore()}
+// ── montage : sections, avec une poussée latérale entre deux sections ─────────
+const SEC=D.intro?[{k:'intro',a:0},{k:'ouv',a:T(1)}]:[{k:'ouv',a:0}];M.forEach((m,i)=>{if(i===(D.indice_avant??3))SEC.push({k:'ind',a:T(MQ.indice_ph)});SEC.push({k:'m',i,a:T(m.debut)})});SEC.push({k:'fin',a:T(MQ.fin_ph)});
+function dessine(s,t){if(s.k==='intro')intro(t);else if(s.k==='ouv')ouverture(t);else if(s.k==='m')match(s.i,t);else if(s.k==='ind')indice(t);else fin(t)}
+const cour=s=>s.k==='m'?s.i:-1;
+window.setT=t=>{X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.fillStyle=BG;X.fillRect(0,0,1080,1920);if(LDC&&IM.ballon&&IM.ballon.naturalWidth){X.save();X.globalAlpha=.055;X.translate(540,1660);X.rotate(t*.12);X.drawImage(IM.ballon,-330,-326,660,652);X.restore()}
+ X.translate(0,70);let j=0;SEC.forEach((s,k)=>{if(t>=s.a)j=k});const s=SEC[j],pz=t-s.a,DUR=.42;
+ if(s.k==='ouv'&&j>0&&SEC[j-1].k==='intro'&&pz<.45){const e=io(pz/.45);ouverture(t);X.save();X.globalAlpha=1-e;X.filter=`blur(${18*e}px)`;X.translate(540,900);X.scale(1+.7*e,1+.7*e);X.translate(-540,-900);intro(t);X.restore()}
+ else if(j>0&&pz<DUR){const e=io(pz/DUR);X.save();X.translate(-1080*e,0);dessine(SEC[j-1],s.a-.01);X.restore();X.save();X.translate(1080*(1-e),0);dessine(s,t);X.restore()}else dessine(s,t);
+ if(D.intro){const u=io((t-T(1))/.3),k0=D.stores?1.38:1.75;logo(.95,k0+(1-k0)*u,(300-96)*(1-u))}else logo(.95);const m0=SEC.find(x=>x.k==='m');if(s.k!=='ouv'&&s.k!=='intro')rail(t,cour(s),cl((t-m0.a)/.4))};
+window.setT(0);
+</script></body></html>

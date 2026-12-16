@@ -1,0 +1,66 @@
+# choisir_enigme.py (17/12/2026) — matchs des vidéos « équipe mystère », un jeu de matchs PAR PAYS.
+#   python3 choisir_enigme.py <AAAA-MM-JJ> <dossier du jour> fr,it[,de,…]   → <dossier>/<pays>/candidats.json
+# Format validé par Jules le 17/12 (vidéo Bundesliga du 12/12) : « ON ANALYSE 5 MATCHS DE BUNDESLIGA », une seule
+# compétition par vidéo quand c'est possible. Chaque pays prend la compétition de sa liste de préférence qui a au moins
+# 3 matchs ce jour-là ; deux pays ne prennent pas la même compétition tant qu'il en reste une autre (TikTok repère les
+# vidéos copiées d'un compte à l'autre). Sinon : les plus gros matchs du jour, toutes compétitions (« 5 MATCHS DE CE SAMEDI »).
+# Hommes seniors uniquement, coup d'envoi entre 12 h et 23 h 30 heure de Paris.
+import json, os, re, sys, urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
+J, OUT, PAYS = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
+PARIS = ZoneInfo('Europe/Paris')
+# compétition → (habillage du gabarit, nom affiché par langue)
+COMP = {61: ('l1', {'fr': 'LIGUE 1', 'it': 'LIGUE 1'}), 62: ('l2', {'fr': 'LIGUE 2', 'it': 'LIGUE 2'}),
+        39: ('pl', {'fr': 'PREMIER LEAGUE', 'it': 'PREMIER LEAGUE'}), 140: ('liga', {'fr': 'LIGA', 'it': 'LIGA'}),
+        78: ('bl', {'fr': 'BUNDESLIGA', 'it': 'BUNDESLIGA'}), 135: ('seriea', {'fr': 'SERIE A', 'it': 'SERIE A'}),
+        2: ('ldc', {'fr': 'LIGUE DES CHAMPIONS', 'it': 'CHAMPIONS LEAGUE'}), 3: ('el', {'fr': 'LIGUE EUROPA', 'it': 'EUROPA LEAGUE'}),
+        848: ('ecl', {'fr': 'CONFERENCE LEAGUE', 'it': 'CONFERENCE LEAGUE'}),
+        66: (None, {'fr': 'COUPE DE FRANCE', 'it': 'COPPA DI FRANCIA'}), 137: (None, {'fr': 'COUPE D’ITALIE', 'it': 'COPPA ITALIA'}),
+        143: (None, {'fr': 'COUPE DU ROI', 'it': 'COPPA DEL RE'}), 45: (None, {'fr': 'FA CUP', 'it': 'FA CUP'}),
+        136: (None, {'fr': 'SERIE B', 'it': 'SERIE B'}), 79: (None, {'fr': '2. BUNDESLIGA', 'it': '2. BUNDESLIGA'}),
+        94: (None, {'fr': 'LIGA PORTUGAL', 'it': 'LIGA PORTOGHESE'}), 203: (None, {'fr': 'SÜPER LIG', 'it': 'SÜPER LIG'}),
+        88: (None, {'fr': 'EREDIVISIE', 'it': 'EREDIVISIE'}), 144: (None, {'fr': 'PRO LEAGUE', 'it': 'PRO LEAGUE'})}
+# préférences par pays (le public d'abord). Allemagne, Portugal, Pologne, Tchéquie, Turquie : à compléter à l'ouverture des comptes.
+PREF = {'fr': [61, 2, 39, 140, 3, 66, 78, 135, 848, 62, 45, 143],
+        'it': [135, 2, 3, 39, 140, 137, 78, 61, 848, 136, 143, 45],
+        'de': [78, 2, 3, 39, 140, 79, 848, 135, 61],
+        'pt': [94, 2, 3, 39, 140, 848, 135, 78, 61],
+        'pl': [2, 39, 3, 140, 78, 848, 135, 61],
+        'cs': [2, 39, 3, 848, 78, 140, 135, 61],
+        'tr': [203, 2, 3, 848, 39, 140, 135, 78, 61]}
+BANNIS = re.compile(r'women|femin|fémin|\bw\b|u1[5-9]|u2[0-3]|primavera|youth|junior|reserve|réserve|\bii\b|\bb\b|academy|futsal|beach', re.I)
+GRANDS = set(x.lower() for x in '''Real Madrid|Barcelona|Atletico Madrid|Sevilla|Villarreal|Real Betis|Athletic Club|Real Sociedad|Valencia|Manchester City|Manchester United|Liverpool|Arsenal|Chelsea|Tottenham|Newcastle|Aston Villa|Crystal Palace|West Ham|Everton|Brighton|Paris Saint Germain|Marseille|Lyon|Monaco|Lille|Nice|Lens|Rennes|Strasbourg|Nantes|Bayern Munich|Borussia Dortmund|Bayer Leverkusen|RB Leipzig|Eintracht Frankfurt|Stuttgart|Inter|AC Milan|Juventus|Napoli|AS Roma|Lazio|Atalanta|Fiorentina|Bologna|Torino|Benfica|FC Porto|Sporting CP|Braga|Ajax|PSV Eindhoven|Feyenoord|Galatasaray|Fenerbahce|Besiktas|Celtic|Rangers|Club Brugge|Anderlecht|Olympiakos Piraeus|PAOK|Shakhtar Donetsk|Dinamo Zagreb|Red Star Belgrade|Copenhagen|Salzburg'''.split('|'))
+def get(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (NinjaScores videos)'})
+    return json.load(urllib.request.urlopen(req, timeout=60))
+fx = get(f'https://ninjascores.com/api/foot/?path=fixtures&date={J}&timezone=Europe/Paris').get('response', [])
+C = []
+for f in fx:
+    lg, h, a = f['league'], f['teams']['home'], f['teams']['away']
+    if lg['id'] not in COMP or f['fixture']['status']['short'] != 'NS': continue
+    if BANNIS.search(lg['name']) or BANNIS.search(h['name']) or BANNIS.search(a['name']): continue
+    t = datetime.fromisoformat(f['fixture']['date']).astimezone(PARIS)
+    if t.strftime('%Y-%m-%d') != J or not (12 <= t.hour + t.minute / 60 <= 23.5): continue
+    g = (h['name'].lower() in GRANDS) + (a['name'].lower() in GRANDS)
+    C.append(dict(id=f['fixture']['id'], dom=h['name'], ext=a['name'], id_dom=h['id'], id_ext=a['id'], comp=lg['name'], pays_comp=lg['country'],
+                  lid=lg['id'], saison=lg['season'], heure=t.strftime('%H:%M'), score=-g * 10 - (t.hour >= 20) * 2))
+par_lig = {}
+for c in C: par_lig.setdefault(c['lid'], []).append(c)
+pris_lig = set()
+for p in PAYS:
+    lig = next((l for l in PREF.get(p, PREF['fr']) if len(par_lig.get(l, [])) >= 3 and l not in pris_lig), None) \
+          or next((l for l in PREF.get(p, PREF['fr']) if len(par_lig.get(l, [])) >= 3), None)
+    if lig:
+        pris_lig.add(lig)
+        cand = sorted(par_lig[lig], key=lambda c: c['score'])[:8]       # preparer.py en garde 5 dont la fiche est exploitable
+        fond, noms = COMP[lig]; titre = dict(type='ligue', fond=fond, nom=noms.get(p, noms['fr']))
+    else:                                                               # aucun championnat assez fourni : les plus gros matchs du jour
+        R = {l: k for k, l in enumerate(PREF.get(p, PREF['fr']))}
+        cand = sorted(C, key=lambda c: (R.get(c['lid'], 20) * 10 + c['score']))[:10]
+        titre = dict(type='jour', fond=None, nom=None)
+    os.makedirs(os.path.join(OUT, p), exist_ok=True)
+    json.dump(dict(titre=titre, candidats=cand), open(os.path.join(OUT, p, 'candidats.json'), 'w'), ensure_ascii=False, indent=1)
+    print(p, '→', titre['nom'] or 'gros matchs du jour', ':', len(cand), 'candidats')
+    for c in cand: print('  ', c['heure'], c['comp'], '·', c['dom'], '–', c['ext'], c['id'])
+    if len(cand) < 3: sys.exit(f'{p} : moins de 3 matchs exploitables ce jour-là')

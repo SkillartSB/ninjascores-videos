@@ -1,8 +1,9 @@
 # preparer.py — fiches texte (onglet Pronostics, vue complète) des candidats, jusqu'à 5 matchs exploitables.
-#   python3 preparer.py <dossier du jour>   (lit candidats.json, écrit fiches/<id>-pronostics.txt et matchs.json)
+#   python3 preparer.py <dossier> [<dossier des fiches>]   (lit candidats.json, écrit <fiches>/<id>-pronostics.txt et matchs.json)
+# 17/12 : candidats.json peut être {titre, candidats} (choisir_enigme.py) ; les fiches peuvent être partagées entre pays.
 # Un match est gardé si sa fiche a au moins 12 lignes de tendances et la forme des deux équipes.
 import json, os, re, subprocess, sys
-D = sys.argv[1]; FI = os.path.join(D, 'fiches'); os.makedirs(FI, exist_ok=True)
+D = sys.argv[1]; FI = sys.argv[2] if len(sys.argv) > 2 else os.path.join(D, 'fiches'); os.makedirs(FI, exist_ok=True)
 ICI = os.path.dirname(os.path.abspath(__file__))
 def rows(L):
     return [[L[k], L[k - 1], L[k + 2]] for k in range(2, len(L) - 2)
@@ -10,7 +11,8 @@ def rows(L):
 def forme(L):
     return [L[k] for k in range(1, len(L) - 11) if re.match(r'^\d+V \d+N \d+D', L[k]) and all(c in ('V', 'N', 'D') for c in L[k + 1:k + 11])]
 gardes = []
-for c in json.load(open(os.path.join(D, 'candidats.json'))):
+CA = json.load(open(os.path.join(D, 'candidats.json')))
+for c in (CA['candidats'] if isinstance(CA, dict) else CA):
     f = os.path.join(FI, f"{c['id']}-pronostics.txt")
     for essai in range(2):
         if os.path.exists(f) and os.path.getsize(f) > 2000: break

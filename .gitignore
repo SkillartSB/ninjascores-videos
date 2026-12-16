@@ -3,3 +3,6 @@ videos/motion-saas/out/
 videos/motion-saas/z*-*.html
 videos/assets/fonts/*.otf
 __pycache__/
+videos/assets/clubs-hd/
+videos/assets/joueurs/
+videos/motion-saas/enigme-*.html
