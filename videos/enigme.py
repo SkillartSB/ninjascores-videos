@@ -74,6 +74,14 @@ if pauses:
     for i, ph in enumerate(PH):
         dec = sum(p for c, p, r in pauses if i > r)
         for w in ph: w[1] = round(w[1] + dec, 2); w[2] = round(w[2] + dec, 2)
+    # garde-fou 19/12 : relire voix.mp3 et vérifier que chaque silence ajouté est entouré de blanc (aucun mot coupé)
+    _v = array.array('h', subprocess.run([FF, '-v', 'error', '-i', os.path.join(D, 'voix.mp3'), '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout)
+    _e = lambda i: (sum(x * x for x in _v[max(0, i):i + 160]) / 160) ** .5 if i < len(_v) else 0
+    dec = 0
+    for c, p_, r in pauses:
+        a0 = int((c + dec) * 16000); a1 = a0 + int(p_ * 16000); dec += p_
+        bords = [_e(a0 - 480), _e(a0 - 160), _e(a1 + 40), _e(a1 + 200)]
+        assert max(bords) < _SEUIL * 2, ('mot coupé autour du silence ajouté', round(c + dec - p_, 2), [round(x) for x in bords], round(_SEUIL))
     print('pauses ajoutées après les réponses :', [(c, p) for c, p, _ in pauses])
 for r in REVS:     # garde-fou 19/12 : le compteur (0,75 s) doit avoir fini avant la carte suivante
     if r + 1 < len(PH): assert PH[r + 1][0][1] - PH[r][0][1] >= 1.1, ('réponse trop courte à l’image', r, PH[r][0][1], PH[r + 1][0][1])
