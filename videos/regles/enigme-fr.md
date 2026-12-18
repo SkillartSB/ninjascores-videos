@@ -51,3 +51,4 @@ intro (3 phrases) → pour chaque match de « matchs » : debut → question →
 "final":{"debut":"Et pour finir, l'équipe mystère.","heure":"Elle joue à quinze heures trente, à l'extérieur.","forme":"Six victoires sur ses dix derniers matchs.","stat":"Et dans les dix, toujours un but en deuxième mi-temps.","revele":"C'est Leipzig !","adverse":{"ligne":"N’encaisse pas de but","cote":"dom","phrase":"En face, Cologne n'a fini que deux de ses dix derniers matchs sans encaisser.","legende":"Matchs sans encaisser de Cologne","rouge":true},"avis":"Donc cinquième avis, Leipzig marque.","avis_ecran":"Leipzig marque"},
 "fin":["Alors, tu l'avais trouvée ?","Dis-le en commentaire."]}
 Reprends cette mécanique mais jamais ces phrases mot pour mot d'un jour à l'autre : varie les formulations.
+- La lettre de l'indice ne doit être l'initiale d'AUCUNE autre équipe de la vidéo (sinon le spectateur est trompé).

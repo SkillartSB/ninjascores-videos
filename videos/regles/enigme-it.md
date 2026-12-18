@@ -38,3 +38,4 @@ Tu rends un PLAN au format JSON demandé. Le programme assemble : intro (3 phras
 "final":{"debut":"Ultima partita, quella della squadra mistero.","heure":"Gioca alle dodici e trenta, in casa.","forme":"Otto vittorie nelle ultime dieci.","stat":"E ha segnato in tutte e dieci.","revele":"È la Lazio!","adverse":{"ligne":"Marque à l’extérieur","cote":"ext","phrase":"Ma è il derby, e la Roma ha segnato in cinque delle ultime sei trasferte.","legende":"Partite in cui la Roma segna","rouge":false},"avis":"Quarto parere, segnano entrambe.","avis_ecran":"Segnano entrambe"},
 "fin":["Allora, l'avevi trovata?","Scrivilo nei commenti."]}
 Reprends cette mécanique mais jamais ces phrases mot pour mot d'un jour à l'autre : varie les formulations.
+- La lettre de l'indice ne doit être l'initiale d'AUCUNE autre équipe de la vidéo (sinon le spectateur est trompé).

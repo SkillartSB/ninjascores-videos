@@ -20,6 +20,8 @@ Tu rends un PLAN au format JSON demandé. Le programme assemble : intro (3 phras
 - Stats fortes et lisibles ; avis qui découlent de la stat et restent prudents. Jamais d'avis qui contredit la stat.
 - Nombres TOUJOURS en lettres dans les phrases lues (« dez », « oito », « duas »). Une seule phrase par élément, terminée par . ! ou ?
 - Heures : celles des données (heure du Portugal), en lettres et à la portugaise (« às oito da noite » ou « às vinte horas », « às cinco e meia »). Ne jamais convertir.
+- Vocabulaire du Portugal : « cantos » (jamais « corners »), « golos », « remates », « mais de oito cantos e meio » se dit plutôt « mais de oito cantos » quand la ligne est 8,5.
+- La lettre de l'indice ne doit être l'initiale d'AUCUNE autre équipe de la vidéo (sinon le spectateur est trompé, ex. L pour Liverpool alors que Leeds joue aussi).
 - Jamais de deux-points. Phrases simples, ton parlé naturel du Portugal, tutoiement.
 - Vocabulaire : « opinião », jamais « prognóstico ». Jamais d'odds, apostas, casas de apostas, boletins, dinheiro, promesse de gain.
 - Noms usuels au Portugal (o City, o United, o Tottenham, o Newcastle, o Barcelona, o Bayern, o Benfica, o Sporting, o Porto) avec l'article portugais quand il le faut.
