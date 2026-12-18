@@ -253,7 +253,7 @@ mot = next(w for w in mots(p['intro'][1]) if X['nb'].get(w) == b)
 JOURM = JOUR.upper()
 if TITRE['type'] == 'ligue':
     nom = TITRE['nom']; t3 = X['t3_ligue'].format(nom=nom)
-    if LG == 'fr' and nom[0] in 'AEIOUÉÈ': t3 = 'D’' + nom
+    if LG in ('fr', 'yt') and nom[0] in 'AEIOUÉÈ': t3 = 'D’' + nom
 else: t3 = X['t3_jour'].format(jour=JOURM)
 E_ = dict(langue=X['whisper'], date=f"{JOUR.capitalize()} {J.day} {X['mois'][J.month - 1]}", fond=TITRE['fond'],
           intro=dict(jour=JOURM, t1=X['t1'], t2=X['t2'].format(n=N), t3=t3, joueurs=[]), textes=X['textes'], couleurs={},

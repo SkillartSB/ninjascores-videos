@@ -65,3 +65,7 @@ HEURES = {'fr': {12: 'midi', 13: 'treize', 14: 'quatorze', 15: 'quinze', 16: 'se
 MINUTES_AUTRES = {'fr': {5: 'cinq', 10: 'dix', 20: 'vingt', 25: 'vingt-cinq', 35: 'trente-cinq', 40: 'quarante', 50: 'cinquante', 55: 'cinquante-cinq'},
                   'it': {5: 'cinque', 10: 'dieci', 20: 'venti', 25: 'venticinque', 35: 'trentacinque', 40: 'quaranta', 50: 'cinquanta', 55: 'cinquantacinque'},
                   'pt': {5: 'cinco', 10: 'dez', 20: 'vinte', 25: 'vinte e cinco', 35: 'trinta e cinco', 40: 'quarenta', 50: 'cinquenta', 55: 'cinquenta e cinco'}}
+# 19/12/2026 : « yt » = vidéo FRANÇAISE pour YouTube Shorts, DIFFÉRENTE de celle de TikTok (TikTok n'aime pas le contenu croisé) :
+# même voix, même langue, mais autre compétition (PREF de choisir_enigme.py) et autre équipe mystère (ecrire_enigme.py voit le plan fr du jour).
+L['yt'] = dict(L['fr'], pays='YouTube Shorts (FR)', textes=dict(L['fr']['textes'], lien='LIEN DANS LA DESCRIPTION'))
+HEURES['yt'] = HEURES['fr']; MINUTES_AUTRES['yt'] = MINUTES_AUTRES['fr']

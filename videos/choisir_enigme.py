@@ -29,6 +29,7 @@ for _id, _n in {61: 'LIGUE 1', 62: 'LIGUE 2', 39: 'PREMIER LEAGUE', 140: 'LIGA E
                 94: 'LIGA PORTUGAL', 203: 'SÜPER LIG', 88: 'EREDIVISIE', 144: 'LIGA BELGA'}.items(): COMP[_id][1]['pt'] = _n
 PREF = {'fr': [61, 2, 39, 140, 3, 66, 78, 135, 848, 62, 45, 143],
         'it': [135, 2, 3, 39, 140, 137, 78, 61, 848, 136, 143, 45],
+        'yt': [140, 78, 39, 135, 2, 3, 848, 61, 62, 143, 45],   # 19/12 : YouTube Shorts FR, une autre compétition que la vidéo TikTok FR
         'de': [78, 2, 3, 39, 140, 79, 848, 135, 61],
         'pt': [94, 2, 3, 39, 140, 848, 135, 78, 61],
         'pl': [2, 39, 3, 140, 78, 848, 135, 61],
