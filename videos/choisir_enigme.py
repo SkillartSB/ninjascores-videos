@@ -36,7 +36,7 @@ PREF = {'fr': [61, 2, 39, 140, 3, 66, 78, 135, 848, 62, 45, 143],
         'cs': [2, 39, 3, 848, 78, 140, 135, 61],
         'tr': [203, 2, 3, 848, 39, 140, 135, 78, 61]}
 BANNIS = re.compile(r'women|femin|fémin|\bw\b|u1[5-9]|u2[0-3]|primavera|youth|junior|reserve|réserve|\bii\b|\bb\b|academy|futsal|beach', re.I)
-GRANDS = set(x.lower() for x in '''Real Madrid|Barcelona|Atletico Madrid|Sevilla|Villarreal|Real Betis|Athletic Club|Real Sociedad|Valencia|Manchester City|Manchester United|Liverpool|Arsenal|Chelsea|Tottenham|Newcastle|Aston Villa|Crystal Palace|West Ham|Everton|Brighton|Paris Saint Germain|Marseille|Lyon|Monaco|Lille|Nice|Lens|Rennes|Strasbourg|Nantes|Bayern Munich|Borussia Dortmund|Bayer Leverkusen|RB Leipzig|Eintracht Frankfurt|Stuttgart|Inter|AC Milan|Juventus|Napoli|AS Roma|Lazio|Atalanta|Fiorentina|Bologna|Torino|Benfica|FC Porto|Sporting CP|Braga|Ajax|PSV Eindhoven|Feyenoord|Galatasaray|Fenerbahce|Besiktas|Celtic|Rangers|Club Brugge|Anderlecht|Olympiakos Piraeus|PAOK|Shakhtar Donetsk|Dinamo Zagreb|Red Star Belgrade|Copenhagen|Salzburg'''.split('|'))
+GRANDS = set(x.lower() for x in '''Real Madrid|Barcelona|Atletico Madrid|Sevilla|Villarreal|Real Betis|Athletic Club|Real Sociedad|Valencia|Manchester City|Manchester United|Liverpool|Arsenal|Chelsea|Tottenham|Newcastle|Aston Villa|Crystal Palace|West Ham|Everton|Brighton|Paris Saint Germain|Marseille|Lyon|Monaco|Lille|Nice|Lens|Rennes|Strasbourg|Nantes|Bayern Munich|Borussia Dortmund|Bayer Leverkusen|RB Leipzig|Eintracht Frankfurt|Stuttgart|Inter|AC Milan|Juventus|Napoli|AS Roma|Lazio|Atalanta|Fiorentina|Bologna|Torino|Benfica|FC Porto|Sporting CP|SC Braga|Braga|Ajax|PSV Eindhoven|Feyenoord|Galatasaray|Fenerbahce|Besiktas|Celtic|Rangers|Club Brugge|Anderlecht|Olympiakos Piraeus|PAOK|Shakhtar Donetsk|Dinamo Zagreb|Red Star Belgrade|Copenhagen|Salzburg'''.split('|'))
 def get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (NinjaScores videos)'})
     return json.load(urllib.request.urlopen(req, timeout=60))
@@ -55,7 +55,11 @@ par_lig = {}
 for c in C: par_lig.setdefault(c['lid'], []).append(c)
 pris_lig = set()
 for p in PAYS:
-    lig = next((l for l in PREF.get(p, PREF['fr']) if len(par_lig.get(l, [])) >= 3 and l not in pris_lig), None) \
+    # 19/12 (Jules, « optimise mieux ») : une compétition n'est prise d'office que si elle a au moins un GROS match
+    # (Liga Portugal du 20/12 = Santa Clara, Nacional, Estrela : personne ne regarde) ; sinon la préférence suivante.
+    attr = lambda l: any(c['score'] <= -10 for c in par_lig.get(l, []))
+    lig = next((l for l in PREF.get(p, PREF['fr']) if len(par_lig.get(l, [])) >= 3 and l not in pris_lig and attr(l)), None) \
+          or next((l for l in PREF.get(p, PREF['fr']) if len(par_lig.get(l, [])) >= 3 and l not in pris_lig), None) \
           or next((l for l in PREF.get(p, PREF['fr']) if len(par_lig.get(l, [])) >= 3), None)
     if lig:
         pris_lig.add(lig)
