@@ -14,7 +14,8 @@ const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 try {
   let cible;
-  for (let i = 0; i < 60 && !cible; i++) { await dodo(250); try { cible = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === 'page'); } catch (e) {} }
+  for (let i = 0; i < 240 && !cible; i++)   /* 19/12 : 60 s au lieu de 15 (Chrome lent à démarrer sur le runner, vidéo FR du 18/12 perdue) */ { await dodo(250); try { cible = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === 'page'); } catch (e) {} }
+  if (!cible) throw new Error('Chrome ne répond pas sur le port ' + PORT + ' après 60 s');
   ws = new WebSocket(cible.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let n = 0; const attente = new Map();
