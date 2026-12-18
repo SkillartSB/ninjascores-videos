@@ -8,6 +8,7 @@
 import json, os, re, sys, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from langues import L
 J, OUT, PAYS = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
 PARIS = ZoneInfo('Europe/Paris')
 # compétition → (habillage du gabarit, nom affiché par langue)
@@ -22,6 +23,10 @@ COMP = {61: ('l1', {'fr': 'LIGUE 1', 'it': 'LIGUE 1'}), 62: ('l2', {'fr': 'LIGUE
         94: (None, {'fr': 'LIGA PORTUGAL', 'it': 'LIGA PORTOGHESE'}), 203: (None, {'fr': 'SÜPER LIG', 'it': 'SÜPER LIG'}),
         88: (None, {'fr': 'EREDIVISIE', 'it': 'EREDIVISIE'}), 144: (None, {'fr': 'PRO LEAGUE', 'it': 'PRO LEAGUE'})}
 # préférences par pays (le public d'abord). Allemagne, Portugal, Pologne, Tchéquie, Turquie : à compléter à l'ouverture des comptes.
+# 19/12 : noms portugais (pt-PT)
+for _id, _n in {61: 'LIGUE 1', 62: 'LIGUE 2', 39: 'PREMIER LEAGUE', 140: 'LIGA ESPANHOLA', 78: 'BUNDESLIGA', 135: 'SERIE A', 2: 'LIGA DOS CAMPEÕES', 3: 'LIGA EUROPA',
+                848: 'LIGA CONFERÊNCIA', 66: 'TAÇA DE FRANÇA', 137: 'TAÇA DE ITÁLIA', 143: 'TAÇA DO REI', 45: 'TAÇA DE INGLATERRA', 136: 'SERIE B', 79: '2. BUNDESLIGA',
+                94: 'LIGA PORTUGAL', 203: 'SÜPER LIG', 88: 'EREDIVISIE', 144: 'LIGA BELGA'}.items(): COMP[_id][1]['pt'] = _n
 PREF = {'fr': [61, 2, 39, 140, 3, 66, 78, 135, 848, 62, 45, 143],
         'it': [135, 2, 3, 39, 140, 137, 78, 61, 848, 136, 143, 45],
         'de': [78, 2, 3, 39, 140, 79, 848, 135, 61],
@@ -59,6 +64,8 @@ for p in PAYS:
         R = {l: k for k, l in enumerate(PREF.get(p, PREF['fr']))}
         cand = sorted(C, key=lambda c: (R.get(c['lid'], 20) * 10 + c['score']))[:10]
         titre = dict(type='jour', fond=None, nom=None)
+    tz = L.get(p, {}).get('tz')            # 19/12 : heure locale du pays (Portugal = 1 h de moins que Paris)
+    if tz: cand = [dict(c, heure=datetime.strptime(J + ' ' + c['heure'], '%Y-%m-%d %H:%M').replace(tzinfo=PARIS).astimezone(ZoneInfo(tz)).strftime('%H:%M')) for c in cand]
     os.makedirs(os.path.join(OUT, p), exist_ok=True)
     json.dump(dict(titre=titre, candidats=cand), open(os.path.join(OUT, p, 'candidats.json'), 'w'), ensure_ascii=False, indent=1)
     print(p, '→', titre['nom'] or 'gros matchs du jour', ':', len(cand), 'candidats')

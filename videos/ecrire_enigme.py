@@ -61,7 +61,7 @@ SCHEMA = {"type": "object", "additionalProperties": False,
     "fin": {"type": "array", "items": S()}}}
 
 def plat(s): return ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn').replace('’', "'").replace('-', ' ')
-def mots(s): return re.findall(r"[a-zàâäéèêëîïôöùûüçì0-9]+", s.lower().replace('’', "'"))
+def mots(s): return re.findall(r"[a-zàâäéèêëîïôöùûüçìáíóúãõò0-9]+", s.lower().replace('’', "'"))
 def nombres(s):
     out = []
     for w in mots(s):

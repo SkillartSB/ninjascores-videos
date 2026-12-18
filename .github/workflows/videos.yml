@@ -11,9 +11,9 @@ on:
         description: 'Jour des matchs (AAAA-MM-JJ), vide = demain'
         required: false
       pays:
-        description: 'fr, it ou fr,it'
+        description: 'pays séparés par des virgules (fr,it,pt)'
         required: false
-        default: 'fr,it'
+        default: 'fr,it,pt'
       telegram:
         description: 'Envoyer sur Telegram (non = test, vidéos seulement sur GitHub)'
         required: false
@@ -43,7 +43,7 @@ jobs:
       - id: j
         run: |
           J="${{ github.event.inputs.date }}"; [ -z "$J" ] && J=$(TZ=Europe/Paris date -d tomorrow +%F)
-          P="${{ github.event.inputs.pays }}"; [ -z "$P" ] && P="fr,it"
+          P="${{ github.event.inputs.pays }}"; [ -z "$P" ] && P="fr,it,pt"
           echo "jour=$J" >> $GITHUB_OUTPUT; echo "liste=$P" >> $GITHUB_OUTPUT; echo "pays=$(echo $P | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> $GITHUB_OUTPUT
       - name: Choix des matchs (une compétition par pays)
         run: |

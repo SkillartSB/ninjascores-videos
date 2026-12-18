@@ -1,5 +1,5 @@
 # langues.py (17/12/2026) — tout ce qui change d'une langue à l'autre dans les vidéos « équipe mystère ».
-# Ajouter un pays (de, pt, pl, cs, tr) = une entrée ici + regles/enigme-<pays>.md + une voix validée par Jules.
+# Ajouter un pays (de, pl, cs, tr ; pt fait le 19/12) = une entrée ici + regles/enigme-<pays>.md + une voix validée par Jules.
 L = {
  'fr': dict(
     pays='France', whisper='fr',
@@ -37,9 +37,31 @@ L = {
     domicile=['casa', 'riceve', 'ospita'], exterieur=['trasferta', 'fuori casa'],
     minutes={0: [''], 15: ['quindici', 'un quarto'], 30: ['trenta', 'mezza'], 45: ['quarantacinque']},
     articles=['il ', 'lo ', 'la ', 'i ', 'gli ', 'le ', 'l’', "l'"]),
+ 'pt': dict(   # 19/12/2026 : Portugal (português europeu), voix Paulo PT (Lisbonne) — à valider par Jules sur la 1re vidéo
+    pays='Portugal', whisper='pt', tz='Europe/Lisbon',
+    voix='aLFUti4k8YKvtQGXv0UO', silence=-40, pause=0.15, tempo=1.08,
+    jours=['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'],
+    mois=['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+    t1='ANALISAMOS', t2='OS {n} JOGOS', t3_ligue='DA {nom}', t3_jour='DE {jour}',
+    sous=dict(dom='ÚLTIMOS {sur} EM CASA', ext='ÚLTIMOS {sur} FORA', tous='ÚLTIMOS {sur} JOGOS'),
+    carte=dict(dom='OS SEUS ÚLTIMOS {sur} EM CASA', ext='OS SEUS ÚLTIMOS {sur} FORA', tous='OS SEUS ÚLTIMOS {sur} JOGOS'),
+    textes=dict(devine='DESCOBRE', mq_titre='A EQUIPA MISTÉRIO', devine_fin='DESCOBRE-A ANTES DO FIM', mq_lbl='EQUIPA MISTÉRIO', fin1='JÁ TINHAS', fin2='DESCOBERTO?',
+                comment='DIZ NOS COMENTÁRIOS', avis='A NOSSA OPINIÃO', serre='MUITO EQUILIBRADO', pas_avis='SEM OPINIÃO', plus_tard='JOGA MAIS TARDE',
+                pronos_q='OPINIÕES TODOS OS DIAS', stats1='TODAS AS ESTATÍSTICAS', stats2='NA APP NINJASCORES', gratuit1='GRÁTIS NA', gratuit2='APP NINJASCORES',
+                lien='LINK NO MEU PERFIL', stats_tous='AS ESTATÍSTICAS DE TODOS OS TEUS JOGOS', bandeau='RESULTADOS · ESTATÍSTICAS · EM DIRETO',
+                sticker='Resultados, estatísticas e opiniões em direto', ap='Descarregar na', gp='Disponível no', heure_inc='??H??', hsep='H', lettres={'V': 'V', 'N': 'E', 'D': 'D'}),
+    ordinaux=['primeira opinião', 'segunda opinião', 'terceira opinião', 'quarta opinião', 'quinta opinião'],
+    nb=dict(zero=0, nenhum=0, nenhuma=0, um=1, uma=1, dois=2, duas=2, três=3, tres=3, quatro=4, cinco=5, seis=6, sete=7, oito=8, nove=9, dez=10, onze=11, doze=12),
+    tous={'todos', 'todas', 'cada', 'sempre'}, jamais={'zero', 'nenhum', 'nenhuma', 'nunca'},
+    interdits=['odds', 'aposta', 'apostar', 'prognóstic', 'bookmaker', 'casa de apostas', 'dinheiro', 'garantid', 'certo a 100', 'boletim'],
+    domicile=['casa', 'recebe'], exterieur=['fora', 'desloca', 'visita'],
+    minutes={0: [''], 15: ['quinze', 'um quarto'], 30: ['trinta', 'meia'], 45: ['quarenta e cinco']},
+    articles=['o ', 'a ', 'os ', 'as ']),
 }
 # heures en toutes lettres (vérification des horaires prononcés)
 HEURES = {'fr': {12: 'midi', 13: 'treize', 14: 'quatorze', 15: 'quinze', 16: 'seize', 17: 'dix-sept', 18: 'dix-huit', 19: 'dix-neuf', 20: 'vingt', 21: 'vingt et une', 22: 'vingt-deux', 23: 'vingt-trois'},
-          'it': {12: 'dodici', 13: 'tredici', 14: 'quattordici', 15: 'quindici', 16: 'sedici', 17: 'diciassette', 18: 'diciotto', 19: 'diciannove', 20: 'venti', 21: 'ventuno', 22: 'ventidue', 23: 'ventitré'}}
+          'it': {12: 'dodici', 13: 'tredici', 14: 'quattordici', 15: 'quindici', 16: 'sedici', 17: 'diciassette', 18: 'diciotto', 19: 'diciannove', 20: 'venti', 21: 'ventuno', 22: 'ventidue', 23: 'ventitré'},
+          'pt': {11: 'onze', 12: 'meio-dia', 13: 'treze', 14: 'catorze', 15: 'quinze', 16: 'dezasseis', 17: 'dezassete', 18: 'dezoito', 19: 'dezanove', 20: 'vinte', 21: 'vinte e uma', 22: 'vinte e duas', 23: 'vinte e três'}}
 MINUTES_AUTRES = {'fr': {5: 'cinq', 10: 'dix', 20: 'vingt', 25: 'vingt-cinq', 35: 'trente-cinq', 40: 'quarante', 50: 'cinquante', 55: 'cinquante-cinq'},
-                  'it': {5: 'cinque', 10: 'dieci', 20: 'venti', 25: 'venticinque', 35: 'trentacinque', 40: 'quaranta', 50: 'cinquanta', 55: 'cinquantacinque'}}
+                  'it': {5: 'cinque', 10: 'dieci', 20: 'venti', 25: 'venticinque', 35: 'trentacinque', 40: 'quaranta', 50: 'cinquanta', 55: 'cinquantacinque'},
+                  'pt': {5: 'cinco', 10: 'dez', 20: 'vinte', 25: 'vinte e cinco', 35: 'trinta e cinco', 40: 'quarenta', 50: 'cinquenta', 55: 'cinquenta e cinco'}}
