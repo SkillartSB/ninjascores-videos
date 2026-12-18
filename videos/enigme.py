@@ -58,21 +58,25 @@ pauses = []
 for r in REVS:
     if r + 1 < len(PH):
         manque = 1.2 - (PH[r + 1][0][1] - PH[r][0][1])
-        if manque > .05: pauses.append((blanc(PH[r][-1][1] + .08, PH[r + 1][0][1] + .25), round(manque, 2)))
+        if manque > .05: pauses.append((blanc(PH[r][-1][1] + .08, PH[r + 1][0][1] + .25), round(manque, 2), r))
 if pauses:
     src = os.path.join(D, 'voix-sans-pauses.mp3')
     if not os.path.exists(src): os.replace(os.path.join(D, 'voix.mp3'), src)
-    coupes = [0.0] + [c for c, _ in pauses]; morceaux, fc = [], []
+    coupes = [0.0] + [c for c, _, _ in pauses]; morceaux, fc = [], []
     for k, (c0, c1) in enumerate(zip(coupes, coupes[1:] + [None])):
         fd = (f",afade=t=in:d=0.01" if k else '') + (f",areverse,afade=t=in:d=0.01,areverse" if c1 else '')
         fc.append(f"[0:a]atrim=start={c0}" + (f":end={c1}" if c1 else '') + f",asetpts=PTS-STARTPTS{fd}[m{k}]"); morceaux.append(f'[m{k}]')
         if k < len(pauses): fc.append(f"aevalsrc=0:d={pauses[k][1]}:s=44100:c=mono,aformat=channel_layouts=mono[p{k}]"); morceaux.append(f'[p{k}]')
     fc.append(''.join(morceaux) + f'concat=n={len(morceaux)}:v=0:a=1,aformat=channel_layouts=mono[s]')
     subprocess.run([FF, '-y', '-v', 'error', '-i', src, '-filter_complex', ';'.join(fc), '-map', '[s]', '-b:a', '192k', os.path.join(D, 'voix.mp3')], check=True)
-    for ph in PH:
-        for w in ph:
-            dec = sum(p for c, p in pauses if w[1] >= c); w[1] = round(w[1] + dec, 2); w[2] = round(w[2] + dec, 2)
-    print('pauses ajoutées après les réponses :', pauses)
+    # 19/12 : décalage PAR PHRASE (toutes les phrases après la réponse), pas par heure de mot : Whisper datait « Et » avant la
+    # coupe, la carte suivante arrivait donc sans attendre et le compteur s'arrêtait à 3/10 au lieu de 8/10.
+    for i, ph in enumerate(PH):
+        dec = sum(p for c, p, r in pauses if i > r)
+        for w in ph: w[1] = round(w[1] + dec, 2); w[2] = round(w[2] + dec, 2)
+    print('pauses ajoutées après les réponses :', [(c, p) for c, p, _ in pauses])
+for r in REVS:     # garde-fou 19/12 : le compteur (0,75 s) doit avoir fini avant la carte suivante
+    if r + 1 < len(PH): assert PH[r + 1][0][1] - PH[r][0][1] >= 1.1, ('réponse trop courte à l’image', r, PH[r][0][1], PH[r + 1][0][1])
 info = subprocess.run([FF, '-hide_banner', '-i', os.path.join(D, 'voix.mp3')], capture_output=True, text=True).stderr
 h, m, s = info.split('Duration: ')[1].split(',')[0].split(':'); DUREE = round(int(h) * 3600 + int(m) * 60 + float(s) + .9, 2)
 P = json.load(open(os.path.join(D, 'enigme.json'))); FI = os.path.normpath(os.path.join(D, P.get('fiches', 'fiches')))
