@@ -34,17 +34,38 @@ for k, m in enumerate(S):
 # suivante arrivait sur « 1/10 ». On allonge le silence après chaque réponse pour tenir 1,2 s entre le début de la réponse et
 # la phrase suivante (voix.mp3 refait avec ces silences, l'original gardé en voix-sans-pauses.mp3).
 REVS = sorted({b['rev'] for c in json.load(open(os.path.join(D, 'enigme.json')))['matchs'] for b in c.get('blocs', []) if b.get('rev') is not None})
+# 19/12 (Jules : son coupé à 21-23 s et 31-33 s de la vidéo FR du 19/12) : la coupe se faisait à la fin du mot selon Whisper,
+# souvent trop tardive sur un mot court (« Huit. ») : elle tombait sur l'attaque du mot suivant (« E… [silence] …t Bournemouth »).
+# On coupe maintenant au milieu du plus long vrai blanc mesuré dans l'audio entre la réponse et la phrase suivante.
+import array
+_src = os.path.join(D, 'voix-sans-pauses.mp3') if os.path.exists(os.path.join(D, 'voix-sans-pauses.mp3')) else os.path.join(D, 'voix.mp3')
+_pcm = array.array('h', subprocess.run([FF, '-v', 'error', '-i', _src, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout)
+_E = [(sum(x * x for x in _pcm[i:i + 160]) / 160) ** .5 for i in range(0, len(_pcm) - 160, 160)]     # énergie toutes les 10 ms
+_SEUIL = max(_E) * .03 if _E else 0
+def blanc(t0, t1):
+    a, b = max(0, int(t0 * 100)), min(len(_E) - 1, int(t1 * 100))
+    if b <= a: return t0
+    best, run, deb = None, 0, a
+    for k in range(a, b + 1):
+        if _E[k] < _SEUIL:
+            if run == 0: deb = k
+            run += 1
+            if best is None or run > best[1]: best = (deb, run)
+        else: run = 0
+    if best and best[1] >= 3: return round((best[0] + best[1] / 2) / 100, 3)
+    k = min(range(a, b + 1), key=lambda k: _E[k]); return round(k / 100, 3)
 pauses = []
 for r in REVS:
     if r + 1 < len(PH):
         manque = 1.2 - (PH[r + 1][0][1] - PH[r][0][1])
-        if manque > .05: pauses.append((PH[r][-1][2] + .05, round(manque, 2)))
+        if manque > .05: pauses.append((blanc(PH[r][-1][1] + .08, PH[r + 1][0][1] + .25), round(manque, 2)))
 if pauses:
     src = os.path.join(D, 'voix-sans-pauses.mp3')
     if not os.path.exists(src): os.replace(os.path.join(D, 'voix.mp3'), src)
     coupes = [0.0] + [c for c, _ in pauses]; morceaux, fc = [], []
     for k, (c0, c1) in enumerate(zip(coupes, coupes[1:] + [None])):
-        fc.append(f"[0:a]atrim=start={c0}" + (f":end={c1}" if c1 else '') + f",asetpts=PTS-STARTPTS[m{k}]"); morceaux.append(f'[m{k}]')
+        fd = (f",afade=t=in:d=0.01" if k else '') + (f",areverse,afade=t=in:d=0.01,areverse" if c1 else '')
+        fc.append(f"[0:a]atrim=start={c0}" + (f":end={c1}" if c1 else '') + f",asetpts=PTS-STARTPTS{fd}[m{k}]"); morceaux.append(f'[m{k}]')
         if k < len(pauses): fc.append(f"aevalsrc=0:d={pauses[k][1]}:s=44100:c=mono,aformat=channel_layouts=mono[p{k}]"); morceaux.append(f'[p{k}]')
     fc.append(''.join(morceaux) + f'concat=n={len(morceaux)}:v=0:a=1,aformat=channel_layouts=mono[s]')
     subprocess.run([FF, '-y', '-v', 'error', '-i', src, '-filter_complex', ';'.join(fc), '-map', '[s]', '-b:a', '192k', os.path.join(D, 'voix.mp3')], check=True)
