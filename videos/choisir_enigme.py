@@ -29,12 +29,17 @@ COMP = {61: ('l1', {'fr': 'LIGUE 1', 'it': 'LIGUE 1'}), 62: ('l2', {'fr': 'LIGUE
 for _id, _n in {61: 'LIGUE 1', 62: 'LIGUE 2', 39: 'PREMIER LEAGUE', 140: 'LIGA ESPANHOLA', 78: 'BUNDESLIGA', 135: 'SERIE A', 2: 'LIGA DOS CAMPEÕES', 3: 'LIGA EUROPA',
                 848: 'LIGA CONFERÊNCIA', 66: 'TAÇA DE FRANÇA', 137: 'TAÇA DE ITÁLIA', 143: 'TAÇA DO REI', 45: 'TAÇA DE INGLATERRA', 136: 'SERIE B', 79: '2. BUNDESLIGA',
                 94: 'LIGA PORTUGAL', 203: 'SÜPER LIG', 88: 'EREDIVISIE', 144: 'LIGA BELGA', 547: 'SUPERTAÇA DE ITÁLIA', 95: 'LIGA PORTUGAL 2'}.items(): COMP[_id][1]['pt'] = _n
+# 22/12 : noms polonais (génitif : « ANALIZUJEMY 4 MECZE LIGI MISTRZÓW ») + Ekstraklasa (106)
+COMP[106] = (None, {'fr': 'EKSTRAKLASA', 'it': 'EKSTRAKLASA', 'pt': 'EKSTRAKLASA'})
+for _id, _n in {61: 'LIGUE 1', 62: 'LIGUE 2', 39: 'PREMIER LEAGUE', 140: 'LA LIGA', 78: 'BUNDESLIGI', 135: 'SERIE A', 2: 'LIGI MISTRZÓW', 3: 'LIGI EUROPY',
+                848: 'LIGI KONFERENCJI', 66: 'PUCHARU FRANCJI', 137: 'PUCHARU WŁOCH', 143: 'PUCHARU KRÓLA', 45: 'PUCHARU ANGLII', 136: 'SERIE B', 79: '2. BUNDESLIGI',
+                94: 'LIGI PORTUGALSKIEJ', 203: 'SÜPER LIG', 88: 'EREDIVISIE', 144: 'LIGI BELGIJSKIEJ', 547: 'SUPERPUCHARU WŁOCH', 95: 'LIGA PORTUGAL 2', 106: 'EKSTRAKLASY'}.items(): COMP[_id][1]['pl'] = _n
 PREF = {'fr': [61, 2, 39, 140, 3, 66, 78, 135, 848, 62, 45, 143],
         'it': [135, 2, 3, 39, 140, 137, 78, 61, 848, 136, 143, 45],
         'yt': [140, 78, 39, 135, 2, 3, 848, 61, 62, 143, 45],   # 19/12 : YouTube Shorts FR, une autre compétition que la vidéo TikTok FR
         'de': [78, 2, 3, 39, 140, 79, 848, 135, 61],
         'pt': [94, 2, 3, 39, 140, 848, 135, 78, 61],
-        'pl': [2, 39, 3, 140, 78, 848, 135, 61],
+        'pl': [106, 2, 39, 3, 140, 78, 848, 135, 61],
         'cs': [2, 39, 3, 848, 78, 140, 135, 61],
         'tr': [203, 2, 3, 848, 39, 140, 135, 78, 61]}
 BANNIS = re.compile(r'women|femin|fémin|\bw\b|u1[5-9]|u2[0-3]|primavera|youth|junior|reserve|réserve|\bii\b|\bb\b|academy|futsal|beach', re.I)

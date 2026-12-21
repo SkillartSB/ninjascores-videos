@@ -57,13 +57,38 @@ L = {
     domicile=['casa', 'recebe'], exterieur=['fora', 'desloca', 'visita'],
     minutes={0: [''], 15: ['quinze', 'um quarto'], 30: ['trinta', 'meia'], 45: ['quarenta e cinco']},
     articles=['o ', 'a ', 'os ', 'as ']),
+ 'pl': dict(   # 22/12/2026 : Pologne, voix Oscar (déjà utilisée sur les vidéos PL « 1 minuta » du 21-22/12), heure de Varsovie (= Paris)
+    pays='Pologne', whisper='pl', tz='Europe/Warsaw',
+    voix='04BD7Fenyf9Ysq983wrd', silence=-40, pause=0.15, tempo=1.08,
+    jours=['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'],
+    jours_t3=['W PONIEDZIAŁEK', 'WE WTOREK', 'W ŚRODĘ', 'W CZWARTEK', 'W PIĄTEK', 'W SOBOTĘ', 'W NIEDZIELĘ'],
+    mois=['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'],
+    t1='ANALIZUJEMY', t2='{n} MECZÓW', t2n={2: '{n} MECZE', 3: '{n} MECZE', 4: '{n} MECZE'}, t3_ligue='{nom}', t3_jour='{jour}',
+    sous=dict(dom='W OSTATNICH {sur} U SIEBIE', ext='W OSTATNICH {sur} NA WYJEŹDZIE', tous='W OSTATNICH {sur} MECZACH'),
+    carte=dict(dom='W JEJ OSTATNICH {sur} U SIEBIE', ext='W JEJ OSTATNICH {sur} NA WYJEŹDZIE', tous='W JEJ OSTATNICH {sur} MECZACH'),
+    textes=dict(devine='ZNAJDŹ', mq_titre='TAJEMNICZĄ DRUŻYNĘ', devine_fin='ZNAJDŹ JĄ PRZED KOŃCEM', mq_lbl='TAJEMNICZA DRUŻYNA', fin1='I JAK,', fin2='ZGADŁEŚ?',
+                comment='NAPISZ W KOMENTARZU', avis='NASZA OPINIA', serre='ZBYT WYRÓWNANY', pas_avis='BEZ OPINII', plus_tard='GRA PÓŹNIEJ',
+                pronos_q='OPINIE CODZIENNIE', stats1='WSZYSTKIE STATYSTYKI', stats2='W APLIKACJI NINJASCORES', gratuit1='ZA DARMO W', gratuit2='APLIKACJI NINJASCORES',
+                lien='LINK NA MOIM PROFILU', stats_tous='STATYSTYKI WSZYSTKICH TWOICH MECZÓW', bandeau='WYNIKI · STATYSTYKI · NA ŻYWO',
+                sticker='Wyniki, statystyki i opinie na żywo', ap='Pobierz z', gp='Pobierz z', heure_inc='??:??', hsep=':', lettres={'V': 'W', 'N': 'R', 'D': 'P'}),
+    ordinaux=['pierwsza opinia', 'druga opinia', 'trzecia opinia', 'czwarta opinia', 'piąta opinia'],
+    nb=dict(zero=0, żaden=0, żadnego=0, żadnym=0, żadnej=0, żadna=0, jeden=1, jedna=1, jedno=1, jednego=1, jednym=1, jednej=1,
+            dwa=2, dwie=2, dwóch=2, dwoma=2, trzy=3, trzech=3, trzema=3, cztery=4, czterech=4, czterema=4, pięć=5, pięciu=5, sześć=6, sześciu=6,
+            siedem=7, siedmiu=7, osiem=8, ośmiu=8, dziewięć=9, dziewięciu=9, dziesięć=10, dziesięciu=10, jedenaście=11, jedenastu=11, dwanaście=12, dwunastu=12),
+    tous={'wszystkie', 'wszystkich', 'każdy', 'każdym', 'każdego', 'każdej', 'zawsze'}, jamais={'zero', 'żaden', 'żadnego', 'żadnym', 'żadnej', 'żadna', 'nigdy', 'ani'},
+    interdits=['kurs', 'zakład', 'bukmacher', 'obstaw', 'typ ', 'typy', 'typu', 'kupon', 'pieniądz', 'pieniędz', 'gwarant', 'pewniak', 'stawk'],
+    domicile=['u siebie', 'podejmuje', 'na własnym'], exterieur=['na wyjeździe', 'w gościach', 'wyjazd'],
+    minutes={0: [''], 15: ['piętnaście'], 30: ['trzydzieści'], 45: ['czterdzieści pięć']},
+    articles=[]),
 }
 # heures en toutes lettres (vérification des horaires prononcés)
 HEURES = {'fr': {12: 'midi', 13: 'treize', 14: 'quatorze', 15: 'quinze', 16: 'seize', 17: 'dix-sept', 18: 'dix-huit', 19: 'dix-neuf', 20: 'vingt', 21: 'vingt et une', 22: 'vingt-deux', 23: 'vingt-trois'},
           'it': {12: 'dodici', 13: 'tredici', 14: 'quattordici', 15: 'quindici', 16: 'sedici', 17: 'diciassette', 18: 'diciotto', 19: 'diciannove', 20: 'venti', 21: 'ventuno', 22: 'ventidue', 23: 'ventitré'},
+          'pl': {11: 'jedenastej', 12: 'dwunastej', 13: 'trzynastej', 14: 'czternastej', 15: 'piętnastej', 16: 'szesnastej', 17: 'siedemnastej', 18: 'osiemnastej', 19: 'dziewiętnastej', 20: 'dwudziestej', 21: 'dwudziestej pierwszej', 22: 'dwudziestej drugiej', 23: 'dwudziestej trzeciej'},
           'pt': {11: 'onze', 12: 'meio-dia', 13: 'treze', 14: 'catorze', 15: 'quinze', 16: 'dezasseis', 17: 'dezassete', 18: 'dezoito', 19: 'dezanove', 20: 'vinte', 21: 'vinte e uma', 22: 'vinte e duas', 23: 'vinte e três'}}
 MINUTES_AUTRES = {'fr': {5: 'cinq', 10: 'dix', 20: 'vingt', 25: 'vingt-cinq', 35: 'trente-cinq', 40: 'quarante', 50: 'cinquante', 55: 'cinquante-cinq'},
                   'it': {5: 'cinque', 10: 'dieci', 20: 'venti', 25: 'venticinque', 35: 'trentacinque', 40: 'quaranta', 50: 'cinquanta', 55: 'cinquantacinque'},
+                  'pl': {5: 'pięć', 10: 'dziesięć', 20: 'dwadzieścia', 25: 'dwadzieścia pięć', 35: 'trzydzieści pięć', 40: 'czterdzieści', 50: 'pięćdziesiąt', 55: 'pięćdziesiąt pięć'},
                   'pt': {5: 'cinco', 10: 'dez', 20: 'vinte', 25: 'vinte e cinco', 35: 'trinta e cinco', 40: 'quarenta', 50: 'cinquenta', 55: 'cinquenta e cinco'}}
 # 19/12/2026 : « yt » = vidéo FRANÇAISE pour YouTube Shorts, DIFFÉRENTE de celle de TikTok (TikTok n'aime pas le contenu croisé) :
 # même voix, même langue, mais autre compétition (PREF de choisir_enigme.py) et autre équipe mystère (ecrire_enigme.py voit le plan fr du jour).

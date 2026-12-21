@@ -61,7 +61,7 @@ SCHEMA = {"type": "object", "additionalProperties": False,
     "fin": {"type": "array", "items": S()}}}
 
 def plat(s): return ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn').replace('’', "'").replace('-', ' ')
-def mots(s): return re.findall(r"[a-zàâäéèêëîïôöùûüçìáíóúãõò0-9]+", s.lower().replace('’', "'"))
+def mots(s): return re.findall(r"[a-zàâäéèêëîïôöùûüçìáíóúãõòąćęłńśźż0-9]+", s.lower().replace('’', "'"))
 def nombres(s):
     out = []
     for w in mots(s):
@@ -254,9 +254,9 @@ JOURM = JOUR.upper()
 if TITRE['type'] == 'ligue':
     nom = TITRE['nom']; t3 = X['t3_ligue'].format(nom=nom)
     if LG in ('fr', 'yt') and nom[0] in 'AEIOUÉÈ': t3 = 'D’' + nom
-else: t3 = X['t3_jour'].format(jour=JOURM)
+else: t3 = X['t3_jour'].format(jour=X['jours_t3'][J.weekday()] if X.get('jours_t3') else JOURM)   # 22/12 : PL « WE WTOREK »
 E_ = dict(langue=X['whisper'], date=f"{JOUR.capitalize()} {J.day} {X['mois'][J.month - 1]}", fond=TITRE['fond'],
-          intro=dict(jour=JOURM, t1=X['t1'], t2=X['t2'].format(n=N), t3=t3, joueurs=[]), textes=X['textes'], couleurs={},
+          intro=dict(jour=JOURM, t1=X['t1'], t2=X.get('t2n', {}).get(N, X['t2']).format(n=N), t3=t3, joueurs=[]), textes=X['textes'], couleurs={},
           mystere=dict(idx=N - 1, cote=CO[mq['cote']], stat=mq['stat_ecran'].upper(), n=a, sur=b, row=mq['ligne'], indice_txt=mq['indice_ecran'].upper(),
                        revele_txt=mq['revele_ecran'].upper(), mot=mot, carte_txt=sous(mq['ligne'], b, 'carte'), indice_ph=ind_ph, fin_ph=fin_ph, devine_ph=2),
           ouverture=dict(stat_mot=mot, devine_ph=2), matchs=MS, stores=True, stores_pop=[0, 2, 3], cta_style='goal', indice_avant=ia, fiches='../fiches')
