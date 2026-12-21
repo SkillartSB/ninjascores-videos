@@ -18,4 +18,14 @@ ffmpeg -y -v error -i motion-saas/out/enigme-$LG.mp4 -i $P/voix.mp3 -map 0:v -ma
 ls -l $SORTIE
 # garde-fou 16/12 : une vidéo qui n'est pas en 1080×1920 ne part pas
 ffmpeg -i $SORTIE 2>&1 | grep -q 'Video:.* 1080x1920' || { echo "FORMAT FAUX"; ffmpeg -i $SORTIE 2>&1 | grep Video; exit 1; }
+# 22/12 (Jules : « il manque le CTA vidéo ») : CTA style pubs SaaS inséré avant la question de fin, s'il existe pour ce pays
+if [ -f assets/cta/cta-$LG.mp4 ]; then
+  T=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['cta'])" $P/temps.json)
+  N='fps=60,scale=1080:1920,setsar=1,format=yuv420p,setpts=PTS-STARTPTS'
+  ffmpeg -y -v error -i $SORTIE -i assets/cta/cta-$LG.mp4 -filter_complex \
+"[0:v]trim=0:$T,${N}[v1];[0:a]atrim=0:$T,aresample=48000,asetpts=PTS-STARTPTS[a1];[1:v]${N}[v2];[1:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,asetpts=PTS-STARTPTS[a2];\
+[0:v]trim=start=$T,${N}[v3];[0:a]atrim=start=$T,aresample=48000,asetpts=PTS-STARTPTS[a3];[v1][a1][v2][a2][v3][a3]concat=n=3:v=1:a=1[v][a]" \
+    -map "[v]" -map "[a]" -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -movflags +faststart $D/cta-$LG.mp4
+  mv $D/cta-$LG.mp4 $SORTIE; echo "CTA inséré à $T s"; ls -l $SORTIE
+fi
 if [ "${ENVOI:-oui}" = non ]; then echo "test : pas d'envoi Telegram"; else python3 telegram.py video $SORTIE "À poster $POSTE à 20 h Paris (2 h Vietnam) - $PAYS"; fi

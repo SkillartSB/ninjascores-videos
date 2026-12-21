@@ -109,6 +109,8 @@ else: assert any(b['row'] == 'Plus de 2,5 buts' and b['n'] == b['sur'] == 10 for
 for c in P['matchs']:          # 04/12 (règle du 01/12) : le match caché = le CTA, entre 10 et 15 s environ
     if c.get('cache'): t0 = PH[c['avis_ph']][0][1]; print('MATCH CACHÉ à', t0, 's'); assert 8 <= t0 <= 30, 'match caché en 2e position (Jules, 07/12) : entre 8 et 30 s'
 P.update(ph=PH, duree=DUREE, sous=os.environ.get('SOUS', 'e'))
+# 22/12 : instant où insérer le CTA vidéo (assets/cta/cta-<pays>.mp4) = juste avant « Alors, tu avais trouvé ? »
+_fin = P['mystere']['fin_ph']; json.dump(dict(cta=round(max(PH[_fin - 1][-1][2] + .05, PH[_fin][0][1] - .15), 2)), open(os.path.join(D, 'temps.json'), 'w'))
 html = open(os.path.join(ICI, 'enigme.gabarit.html')).read().replace('/*DATA*/', 'window.D=' + json.dumps(P, ensure_ascii=False) + ';')
 open(os.path.join(ICI, 'motion-saas', f'enigme-{NOM}' + (('-' + os.environ['SOUS']) if os.environ.get('SOUS') else '') + '.html'), 'w').write(html)
 print(len(PH), 'phrases', DUREE, 's')

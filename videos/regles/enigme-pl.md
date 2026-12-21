@@ -22,12 +22,13 @@ Tu rends un PLAN au format JSON demandé. Le programme assemble : intro (3 phras
 - Heures : celles des données (heure de Pologne), en lettres, ordinal féminin (« o dwudziestej pierwszej », « o osiemnastej trzydzieści », « o dziewiętnastej czterdzieści pięć »). Ne jamais convertir.
 - La lettre de l'indice ne doit être l'initiale d'AUCUNE autre équipe de la vidéo (sinon le spectateur est trompé, ex. L pour Liverpool alors que Leeds joue aussi).
 - Énigme : préfère une stat que tout le monde comprend (victoires, buts marqués, les deux équipes marquent, clean sheets) plutôt que les corners ou les cartons.
-- Durée : vise 55 à 70 secondes. Phrases courtes et naturelles.
+- Durée : vise 50 à 60 secondes (les mots polonais sont longs, la vidéo du 22/12 faisait 1 min 23 avec 205 mots, beaucoup trop). Phrases courtes et naturelles.
 - Jamais de deux-points. Phrases simples, ton parlé naturel polonais, tutoiement.
 - Vocabulaire : « opinia », JAMAIS « typ », « typy », « kupon », « kurs », « zakład », « bukmacher », « obstawiać », « pewniak », « pieniądze ». Aucune promesse de gain.
 - Noms usuels en Pologne (City, United, Tottenham, Barcelona, Real, Bayern, Inter, Lazio, Sporting, Benfica, Porto), déclinés naturellement SAUF pour l'équipe mystère avant la révélation.
 - « ordre » : le match le plus attractif pour un Polonais en premier (une équipe avec un joueur polonais s'il y en a une), le mystère en dernier.
-- Total 180 à 280 mots pour 5 matchs (moins pour 3 ou 4 matchs).
+- Total 150 à 195 mots pour 5 matchs, 125 à 160 pour 4, 105 à 140 pour 3 (Jules, 22/12 : 1 min 23 pour 4 matchs, « très long »).
+- L'énigme ne porte JAMAIS sur les victoires (« Gagne la rencontre ») : elles sont déjà dites dans final.forme. Prends les buts marqués, les deux équipes marquent, les clean sheets…
 
 ## Exemple (mécanique à reprendre, version italienne validée par Jules, à NE PAS traduire mot pour mot)
 Intro « Analizujemy cztery mecze Serie A w niedzielę. », « Jedna drużyna strzeliła gola w każdym z dziesięciu ostatnich meczów. », « Znajdź ją przed końcem. ».

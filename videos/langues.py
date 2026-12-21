@@ -63,6 +63,7 @@ L = {
     jours=['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'],
     jours_t3=['W PONIEDZIAŁEK', 'WE WTOREK', 'W ŚRODĘ', 'W CZWARTEK', 'W PIĄTEK', 'W SOBOTĘ', 'W NIEDZIELĘ'],
     mois=['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'],
+    mots={5: (150, 195), 4: (125, 160), 3: (105, 140)},   # 22/12 : mots polonais longs, 205 mots = 1 min 23 avec Oscar
     t1='ANALIZUJEMY', t2='{n} MECZÓW', t2n={2: '{n} MECZE', 3: '{n} MECZE', 4: '{n} MECZE'}, t3_ligue='{nom}', t3_jour='{jour}',
     sous=dict(dom='W OSTATNICH {sur} U SIEBIE', ext='W OSTATNICH {sur} NA WYJEŹDZIE', tous='W OSTATNICH {sur} MECZACH'),
     carte=dict(dom='W JEJ OSTATNICH {sur} U SIEBIE', ext='W JEJ OSTATNICH {sur} NA WYJEŹDZIE', tous='W JEJ OSTATNICH {sur} MECZACH'),

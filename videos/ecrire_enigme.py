@@ -90,6 +90,10 @@ def verifier(p, refs):
     NOMS = {x['match']: x for x in p['noms']}
     mq = p['mystere']; mm = mq['match']
     if p['ordre'] and p['ordre'][-1] != mm: E.append('le match de l’équipe mystère est TOUJOURS le dernier de « ordre »')
+    # 22/12 (PL, Jules : « buggé de 1:10 à 1:20 ») : une énigme sur « Gagne la rencontre » affichait deux fois le même bloc de forme
+    # (la forme est déjà montrée juste avant la stat), et une stat adverse sur cette ligne ajoutait un 3e grand bloc caché par l'avis.
+    if mq['ligne'] == 'Gagne la rencontre': E.append('mystere.ligne ne peut pas être « Gagne la rencontre » : ses victoires sont déjà affichées (final.forme) juste avant la stat ; choisis une autre ligne (buts marqués, les deux équipes marquent, clean sheets…)')
+    if p['final']['adverse']['ligne'] == 'Gagne la rencontre': E.append('final.adverse.ligne ne peut pas être « Gagne la rencontre » (bloc trop haut, caché par l’avis) : prends une autre ligne pour l’adversaire')
     if [x['match'] for x in p['matchs']] != p['ordre'][:-1]: E.append('« matchs » = les matchs de « ordre » sauf le dernier (celui de l’équipe mystère, qui est dans « final »), dans le même ordre')
     def ligne_ok(m, l, cote, ou):
         if not (0 <= m < N) or l not in ROWS[m]: E.append(f'{ou} : la ligne « {l} » n’existe pas dans la fiche du match {m} (copie un libellé exact)'); return False
@@ -165,7 +169,7 @@ def verifier(p, refs):
         for w in X['interdits']:
             if w in ph.lower() + ' ': E.append(f'mot interdit « {w.strip()} » : « {ph} »')
     nm_ = sum(len(mots(ph)) for ph in TOUT)
-    lo, hi = {5: (215, 300), 4: (180, 260), 3: (150, 220)}.get(N, (150, 300))
+    lo, hi = X.get('mots', {5: (215, 300), 4: (180, 260), 3: (150, 220)}).get(N, (150, 300))   # 22/12 : PL plus court (mots longs, 205 mots = 1 min 23)
     if not lo <= nm_ <= hi: E.append(f'{nm_} mots au total : vise {lo} à {hi} mots pour {N} matchs')
     for pays, ref in refs.items():          # chaque pays a sa vidéo (TikTok repère les montages copiés)
         if {m['id'] for m in json.load(open(os.path.join(D, pays, 'matchs.json')))} & {m['id'] for m in M}:
