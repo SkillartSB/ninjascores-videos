@@ -134,7 +134,7 @@ function blocForme(i,blocs,t,y){const m=M[i],h=blocs.length>1?420:300;carte(90,y
  blocs.forEach((b,j)=>{const c=b.cote,yy=y+40+j*190,p=t-T(b.ph),cache=b.cache&&!revele(t);if(p<0)return;
   zoom(540,yy+70,1,p/.15,()=>{if(cache)mystere(165,yy+30,60);else img(c?m.ext:m.dom,165,yy+30,62);txt(cache?TX.mq_lbl:(c?m.ne:m.nd),215,yy+30,38,INK,900,'S','left',420);
    const qv=cl((p-.3)/.9),nv=b.cases.split('').filter((x,k)=>x==='V'&&k<Math.floor(qv*10+.3)).length;
-   zoom(890,yy+30,1+.15*Math.max(0,1-Math.abs(p-1.3)/.25),cl((p-.3)/.2),()=>{rr(760,yy+2,192,58,18,'#EFEAFB');txt(`${nv} V / 10`,856,yy+32,36,V,700,'C','center',170)});
+   zoom(890,yy+30,1+.15*Math.max(0,1-Math.abs(p-1.3)/.25),cl((p-.3)/.2),()=>{rr(760,yy+2,192,58,18,'#EFEAFB');txt(`${nv} ${(TX.lettres||{}).V||'V'} / 10`,856,yy+32,36,V,700,'C','center',170)});
    for(let k=0;k<10;k++){const x=118+k*86,e=(p-.2-k*.07)/.25;if(e<=0)continue;const lettre=b.cases[k],v=lettre==='V';zoom(x+38,yy+118,bk(e)*(v&&p>1.3?1+.08*Math.sin(cl((p-1.3)/.4)*Math.PI):1),e*3*(v||p<1.3?1:1-.55*cl((p-1.3)/.3)),()=>{rr(x,yy+86,76,64,14,COUL[lettre]);txt((TX.lettres||{})[lettre]||lettre,x+38,yy+120,38,'#fff',900,'S')})}})});
  if(blocs.length===1&&blocs[0].cache){} }
 // 04/12/2026 (Jules) : LE MATCH CACHÉ vers 10-15 s = le CTA. La stat est donnée, l'avis est dans l'appli.
