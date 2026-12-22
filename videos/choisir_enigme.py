@@ -34,11 +34,17 @@ COMP[106] = (None, {'fr': 'EKSTRAKLASA', 'it': 'EKSTRAKLASA', 'pt': 'EKSTRAKLASA
 for _id, _n in {61: 'LIGUE 1', 62: 'LIGUE 2', 39: 'PREMIER LEAGUE', 140: 'LA LIGA', 78: 'BUNDESLIGI', 135: 'SERIE A', 2: 'LIGI MISTRZÓW', 3: 'LIGI EUROPY',
                 848: 'LIGI KONFERENCJI', 66: 'PUCHARU FRANCJI', 137: 'PUCHARU WŁOCH', 143: 'PUCHARU KRÓLA', 45: 'PUCHARU ANGLII', 136: 'SERIE B', 79: '2. BUNDESLIGI',
                 94: 'LIGI PORTUGALSKIEJ', 203: 'SÜPER LIG', 88: 'EREDIVISIE', 144: 'LIGI BELGIJSKIEJ', 547: 'SUPERPUCHARU WŁOCH', 95: 'LIGA PORTUGAL 2', 106: 'EKSTRAKLASY'}.items(): COMP[_id][1]['pl'] = _n
+# 22/12 (trêve de Noël, 23-24/12 sans grand championnat) : Grèce et Coupe de Turquie acceptées. Hors listes de préférence :
+# elles ne servent que les jours « gros matchs du jour ». Nom affiché à l'écran traduit (l'API dit juste « Cup »).
+NOMS_AFF = {197: {'fr': 'Championnat de Grèce', 'it': 'Campionato greco', 'pt': 'Liga grega', 'pl': 'Liga grecka'},
+            199: {'fr': 'Coupe de Grèce', 'it': 'Coppa di Grecia', 'pt': 'Taça da Grécia', 'pl': 'Puchar Grecji'},
+            206: {'fr': 'Coupe de Turquie', 'it': 'Coppa di Turchia', 'pt': 'Taça da Turquia', 'pl': 'Puchar Turcji'}}
+for _id, _n in NOMS_AFF.items(): COMP[_id] = (None, {k: v.upper() for k, v in _n.items()})
 PREF = {'fr': [61, 2, 39, 140, 3, 66, 78, 135, 848, 62, 45, 143],
         'it': [135, 2, 3, 39, 140, 137, 78, 61, 848, 136, 143, 45],
         'yt': [140, 78, 39, 135, 2, 3, 848, 61, 62, 143, 45],   # 19/12 : YouTube Shorts FR, une autre compétition que la vidéo TikTok FR
         'de': [78, 2, 3, 39, 140, 79, 848, 135, 61],
-        'pt': [94, 2, 3, 39, 140, 848, 135, 78, 61],
+        'pt': [94, 95, 2, 3, 39, 140, 848, 135, 78, 61],   # 22/12 : Liga Portugal 2 juste après la Liga (trêve de Noël)
         'pl': [106, 2, 39, 3, 140, 78, 848, 135, 61],
         'cs': [2, 39, 3, 848, 78, 140, 135, 61],
         'tr': [203, 2, 3, 848, 39, 140, 135, 78, 61]}
@@ -76,6 +82,8 @@ for p in PAYS:
         R = {l: k for k, l in enumerate(PREF.get(p, PREF['fr']))}
         cand = sorted(C, key=lambda c: (R.get(c['lid'], 20) * 10 + c['score']))[:10]
         titre = dict(type='jour', fond=None, nom=None)
+    lgA = 'fr' if p == 'yt' else p
+    cand = [dict(c, comp=NOMS_AFF[c['lid']].get(lgA, NOMS_AFF[c['lid']]['fr'])) if c['lid'] in NOMS_AFF else c for c in cand]
     tz = L.get(p, {}).get('tz')            # 19/12 : heure locale du pays (Portugal = 1 h de moins que Paris)
     if tz: cand = [dict(c, heure=datetime.strptime(J + ' ' + c['heure'], '%Y-%m-%d %H:%M').replace(tzinfo=PARIS).astimezone(ZoneInfo(tz)).strftime('%H:%M')) for c in cand]
     os.makedirs(os.path.join(OUT, p), exist_ok=True)
