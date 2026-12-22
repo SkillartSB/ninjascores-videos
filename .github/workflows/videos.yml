@@ -36,6 +36,7 @@ jobs:
     outputs:
       jour: ${{ steps.j.outputs.jour }}
       pays: ${{ steps.j.outputs.pays }}
+      rien: ${{ steps.choix.outputs.rien }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,16 +57,28 @@ jobs:
           for f in videos/travail-reprise/${{ steps.j.outputs.jour }}/*/plan.json; do d=$(dirname $f); mkdir -p videos/travail/${{ steps.j.outputs.jour }}/$(basename $d); cp $d/plan.json $d/matchs.json videos/travail/${{ steps.j.outputs.jour }}/$(basename $d)/; done
           ls videos/travail/${{ steps.j.outputs.jour }}
       - name: Choix des matchs (une compétition par pays)
+        id: choix
+        # 22/12 : trop peu de matchs (code 3, trêve de Noël) = pas de vidéo ce jour-là, message simple à Jules, pas d'alerte d'échec
         run: |
-          cd videos && python3 choisir_enigme.py ${{ steps.j.outputs.jour }} travail/${{ steps.j.outputs.jour }} ${{ steps.j.outputs.liste }}
+          cd videos
+          set +e; python3 choisir_enigme.py ${{ steps.j.outputs.jour }} travail/${{ steps.j.outputs.jour }} ${{ steps.j.outputs.liste }}; c=$?; set -e
+          if [ "$c" = 3 ]; then
+            echo "rien=1" >> $GITHUB_OUTPUT
+            if [ "$ENVOI" != non ]; then python3 telegram.py texte "📅 Pas de vidéos pour le $(date -d ${{ steps.j.outputs.jour }} +%d/%m), trop peu de matchs dans les championnats suivis. Rien à faire de ton côté."; fi
+            exit 0
+          fi
+          exit $c
       - name: Fiches NinjaScores
+        if: steps.choix.outputs.rien != '1'
         run: |
           cd videos && for P in $(echo ${{ steps.j.outputs.liste }} | tr ',' ' '); do python3 preparer.py travail/${{ steps.j.outputs.jour }}/$P travail/${{ steps.j.outputs.jour }}/fiches; done
       - name: Scripts (un pays après l'autre, chacun différent des précédents)
+        if: steps.choix.outputs.rien != '1'
         env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
         run: |
           cd videos && for P in $(echo ${{ steps.j.outputs.liste }} | tr ',' ' '); do python3 ecrire_enigme.py travail/${{ steps.j.outputs.jour }} $P; done
       - uses: actions/upload-artifact@v4
+        if: steps.choix.outputs.rien != '1'
         with: { name: travail, path: videos/travail, retention-days: 2 }
       - uses: actions/upload-artifact@v4
         if: always()   # 16/12 : garder la vidéo même si l'envoi Telegram échoue
@@ -76,6 +89,7 @@ jobs:
           cd videos && python3 telegram.py texte "⚠️ Vidéos du ${{ steps.j.outputs.jour }}, échec à l'étape des scripts. Je regarde."
   video:
     needs: scripts
+    if: needs.scripts.outputs.rien != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:

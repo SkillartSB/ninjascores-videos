@@ -82,4 +82,5 @@ for p in PAYS:
     json.dump(dict(titre=titre, candidats=cand), open(os.path.join(OUT, p, 'candidats.json'), 'w'), ensure_ascii=False, indent=1)
     print(p, '→', titre['nom'] or 'gros matchs du jour', ':', len(cand), 'candidats')
     for c in cand: print('  ', c['heure'], c['comp'], '·', c['dom'], '–', c['ext'], c['id'])
-    if len(cand) < 3: sys.exit(f'{p} : moins de 3 matchs exploitables ce jour-là')
+    # 22/12 : jour sans assez de matchs (trêve de Noël) = code 3, le workflow prévient Jules sans parler d'échec
+    if len(cand) < 3: print(f'{p} : moins de 3 matchs exploitables ce jour-là'); sys.exit(3)
